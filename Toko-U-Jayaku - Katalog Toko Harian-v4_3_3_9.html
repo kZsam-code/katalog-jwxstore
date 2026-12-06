@@ -1,0 +1,4447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toko·U·Jayaku - Katalog Toko Harian</title>
+  <style>
+    :root {
+      --utama: #15803d;
+      --utama-gelap: #0f3d21;
+      --neon-hijau: #22c55e;
+      --neon-terang: #4ade80;
+      --neon-emas: #f59e0b;
+      --neon-merah: #ef4444;
+      --latar-luar: #07190f;
+      --latar: #f1f5f9;
+      --kartu: #ffffff;
+      --teks: #1e293b;
+      --teks-redup: #64748b;
+      --garis: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--latar-luar);
+      margin: 0;
+      padding: 8px;
+      color: var(--teks);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .bingkai-website {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: calc(100vh - 16px);
+      background-color: var(--latar);
+      border-radius: 16px;
+      border: 3px solid #07190f;
+      outline: 2.5px solid #4ade80;
+      box-shadow:
+        6px 6px 0 #07190f,
+        0 0 18px rgba(74, 222, 128, 0.35);
+      overflow: hidden;
+      padding-bottom: 84px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .bingkai-website::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      border: 2.5px dashed #4ade80;
+      pointer-events: none;
+      z-index: 25;
+      opacity: 0.85;
+      transform: translateZ(0);
+      will-change: opacity, border-color;
+      animation: denyutOutlinePixelRingan 2.4s steps(4, end) infinite;
+    }
+
+    .bingkai-website::after {
+      content: "▪ ▪ ▪ ▪ ▪ ▪ ▪ ▪ ▪ ▪ ▪ ▪ ▪ ▪";
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      will-change: transform;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 7.5px;
+      letter-spacing: 5px;
+      color: #fef08a;
+      text-shadow: 1px 1px 0 #07190f;
+      pointer-events: none;
+      z-index: 26;
+      white-space: nowrap;
+      animation: geserBitPixelRingan 2.8s steps(6, end) infinite;
+    }
+
+    @keyframes denyutOutlinePixelRingan {
+      0%, 100% {
+        opacity: 0.85;
+        border-color: #4ade80;
+      }
+      50% {
+        opacity: 0.55;
+        border-color: #facc15;
+      }
+    }
+
+    @keyframes geserBitPixelRingan {
+      0% {
+        transform: translate3d(calc(-50% - 8px), 0, 0);
+      }
+      50% {
+        transform: translate3d(calc(-50% + 8px), 0, 0);
+      }
+      100% {
+        transform: translate3d(calc(-50% - 8px), 0, 0);
+      }
+    }
+
+    .bingkai-website.mode-cari-aktif {
+      outline-color: #facc15;
+      box-shadow:
+        6px 6px 0 #07190f,
+        0 0 22px rgba(250, 204, 21, 0.55);
+    }
+
+    /* Layar Loading Website */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(160deg, #0b2e19 0%, #123c24 55%, #07190f 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease;
+    }
+    #preloader.selesai {
+      opacity: 0;
+      transform: translateY(-10px) scale(1.02);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .bar-loading-track {
+      width: 150px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      margin-top: 12px;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+    }
+    .bar-loading-fill {
+      height: 100%;
+      width: 45%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4ade80, #facc15);
+      animation: jalanBarLoading 1.1s ease-in-out infinite alternate;
+    }
+    @keyframes jalanBarLoading {
+      0% { transform: translateX(-25%); width: 35%; }
+      100% { transform: translateX(135%); width: 55%; }
+    }
+
+    .wadah-logo-loading {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .cincin-neon {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      border-top-color: #facc15;
+      border-right-color: #4ade80;
+      border-bottom-color: #f97316;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.5), 0 0 18px rgba(74, 222, 128, 0.45);
+      animation: putarCincin 1.15s linear infinite;
+    }
+
+    .logo-gerak {
+      width: 88px;
+      height: 88px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2.5px solid #facc15;
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f7f3ea;
+      animation: logoMengayun 1.6s ease-in-out infinite;
+    }
+
+    .logo-gerak img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    .teks-loading {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 0 #062512, 0 0 14px rgba(250, 204, 21, 0.75);
+    }
+
+    .subteks-loading {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @keyframes putarCincin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes logoMengayun {
+      0%, 100% { transform: translateY(0) scale(1) rotate(-3deg); }
+      50% { transform: translateY(-6px) scale(1.06) rotate(3deg); }
+    }
+
+    @keyframes logoCartoonyFloat {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-3px) rotate(2.5deg); }
+    }
+
+    @keyframes hurufCartoonyBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-3px) rotate(-2.5deg); }
+      50% { transform: translateY(1px) rotate(2deg); }
+    }
+
+    @keyframes jellySentuh {
+      0% { transform: scale(1, 1); }
+      30% { transform: scale(1.16, 0.86); }
+      55% { transform: scale(0.92, 1.12); }
+      75% { transform: scale(1.05, 0.96); }
+      100% { transform: scale(1, 1); }
+    }
+
+    @keyframes turunHalus {
+      from { opacity: 0; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes munculKartu {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Header: Nama Toko Utuh Tidak Terpotong + Logo Pixel Permanen */
+    header {
+      background: linear-gradient(135deg, var(--utama), var(--utama-gelap));
+      color: white;
+      padding: 16px 14px 20px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      border-bottom: 2.5px solid #4ade80;
+      box-shadow: 0 6px 20px rgba(21, 128, 61, 0.3);
+      animation: turunHalus 0.45s ease-out;
+    }
+    .header-top {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+    .header-baris-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+    .brand-kiri {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .brand-kiri.efek-jelly .logo-header-box,
+    .brand-kiri.efek-jelly .judul-brand-cartoony {
+      animation: jellySentuh 0.55s ease;
+    }
+    .logo-header-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #07190f;
+      outline: 2px solid #facc15;
+      background: #f7f3ea;
+      box-shadow: 3px 3px 0 #07190f;
+      flex-shrink: 0;
+      animation: logoCartoonyFloat 2.6s ease-in-out infinite;
+    }
+    .logo-header-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: pixelated;
+      display: block;
+    }
+    .brand-teks {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+    .judul-brand-cartoony {
+      position: relative;
+      overflow: hidden;
+      margin: 0;
+      padding: 1px 4px;
+      font-size: clamp(16.5px, 4.7vw, 20.5px);
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      line-height: 1.2;
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      white-space: nowrap;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.48), 1.5px 1.5px 0 #062512;
+      -webkit-text-stroke: 0.4px #062512;
+      animation: glowPixelNamaToko 3.2s ease-in-out infinite;
+    }
+    .judul-brand-cartoony::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -85%;
+      width: 52%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 252, 204, 0.25) 25%,
+        rgba(255, 255, 255, 0.88) 50%,
+        rgba(254, 240, 138, 0.35) 75%,
+        transparent 100%
+      );
+      transform: skewX(-18deg);
+      pointer-events: none;
+      animation: shineBolakBalikDelayed 3.2s ease-in-out infinite;
+    }
+    @keyframes shineBolakBalikDelayed {
+      0%, 14% {
+        left: -85%;
+        opacity: 0;
+      }
+      22% {
+        opacity: 0.95;
+      }
+      42% {
+        left: 125%;
+        opacity: 0.95;
+      }
+      48%, 56% {
+        left: 125%;
+        opacity: 0;
+      }
+      64% {
+        opacity: 0.95;
+      }
+      84% {
+        left: -85%;
+        opacity: 0.95;
+      }
+      90%, 100% {
+        left: -85%;
+        opacity: 0;
+      }
+    }
+    @keyframes glowPixelNamaToko {
+      0%, 16%, 50%, 58%, 92%, 100% {
+        filter: drop-shadow(0 0 0px rgba(250, 204, 21, 0));
+      }
+      28%, 38%, 68%, 78% {
+        filter:
+          drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.95))
+          drop-shadow(0 0 4px rgba(250, 204, 21, 0.85))
+          drop-shadow(0 0 7px rgba(74, 222, 128, 0.55));
+      }
+    }
+    .judul-brand-cartoony .huruf-brand {
+      display: inline-block;
+      animation: hurufCartoonyBounce 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+      animation-delay: calc(var(--i) * 0.08s);
+    }
+    .sub-brand {
+      display: inline-block;
+      width: fit-content;
+      max-width: 100%;
+      margin-top: 3px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(7, 25, 15, 0.48);
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      font-size: 10px;
+      font-weight: 700;
+      color: #dcfce7;
+      white-space: nowrap;
+    }
+
+    .header-kanan {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      width: 100%;
+      padding-top: 2px;
+    }
+    .header-kanan-grup {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .badge-buka {
+      background: rgba(15, 61, 33, 0.78);
+      border: 1.5px solid #4ade80;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.35);
+    }
+    .titik-aktif {
+      width: 7px;
+      height: 7px;
+      background-color: #4ade80;
+      border-radius: 50%;
+      box-shadow: 0 0 6px #4ade80;
+    }
+
+    .btn-cart-pixel {
+      position: relative;
+      background: #22c55e;
+      color: #07190f;
+      border: 2px solid #07190f;
+      outline: 1.5px solid #bbf7d0;
+      box-shadow: 2px 2px 0 #07190f, 0 0 10px rgba(74, 222, 128, 0.45);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s steps(2, end), background 0.15s ease;
+    }
+    .btn-cart-pixel:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+    .badge-jumlah-cart {
+      background: #facc15;
+      color: #07190f;
+      border: 1.5px solid #07190f;
+      border-radius: 999px;
+      padding: 0 6px;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1.35;
+      min-width: 18px;
+      text-align: center;
+    }
+    .badge-jumlah-cart.kosong-badge {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .btn-main-menu-pixel {
+      background: #facc15;
+      color: #07190f;
+      border: 2px solid #07190f;
+      outline: 1.5px solid #fef08a;
+      box-shadow: 2px 2px 0 #07190f, 0 0 10px rgba(250, 204, 21, 0.45);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s steps(2, end);
+    }
+    .btn-main-menu-pixel:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    /* Tombol +Cart Gaya Pixel dengan Outline & Animasi */
+    .aksi-kartu-ganda {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: stretch;
+      width: 100%;
+    }
+    .aksi-kartu-ganda .btn-wa {
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 6px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .btn-tambah-cart {
+      position: relative;
+      background: #facc15;
+      color: #07190f;
+      border: 2px solid #07190f;
+      outline: 1.5px solid #fef08a;
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 #07190f;
+      transition: transform 0.08s steps(2, end), box-shadow 0.08s steps(2, end), background 0.12s ease;
+    }
+    .btn-tambah-cart:hover {
+      background: #fde047;
+    }
+    .btn-tambah-cart:active,
+    .btn-tambah-cart.pixel-btn-klik {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 #07190f;
+      background: #4ade80;
+    }
+    .btn-tambah-cart.kompak {
+      padding: 5px 7px;
+      font-size: 10px;
+    }
+
+    /* Animasi Item Pixel Terbang Masuk ke Cart */
+    .item-terbang-cart {
+      position: fixed;
+      z-index: 9999;
+      padding: 4px 8px;
+      background: #facc15;
+      color: #07190f;
+      border: 2px solid #07190f;
+      outline: 1.5px solid #4ade80;
+      box-shadow: 2px 2px 0 #07190f, 0 0 10px rgba(250, 204, 21, 0.65);
+      border-radius: 4px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11.5px;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition:
+        transform 1.35s cubic-bezier(0.22, 0.85, 0.36, 1) 0.35s,
+        opacity 0.45s ease-in 1.35s;
+    }
+
+    @keyframes cartTerimaBounce {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.24) rotate(-6deg); background: #facc15; }
+      65% { transform: scale(0.93) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .cart-terima-animasi {
+      animation: cartTerimaBounce 0.4s steps(3, end);
+    }
+
+    .btn-floating-cart {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 900;
+      background: #facc15;
+      color: #07190f;
+      border: 2px solid #07190f;
+      outline: 2px solid #4ade80;
+      box-shadow: 3px 3px 0 #07190f, 0 0 14px rgba(250, 204, 21, 0.5);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11.5px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .btn-floating-cart.muncul {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .btn-floating-cart:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #07190f;
+    }
+
+    /* Modal Cart & Format Chat Pembeli Terstruktur */
+    .overlay-cart-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9650;
+      background: rgba(4, 15, 9, 0.78);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .overlay-cart-modal.tampil {
+      display: flex;
+    }
+    .kotak-cart-pixel {
+      width: 100%;
+      max-width: 516px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #f8fafc;
+      color: var(--teks);
+      border-radius: 10px;
+      border: 3px solid #15803d;
+      outline: 2.5px solid #4ade80;
+      box-shadow: 0 0 0 5px #07190f, 0 -8px 28px rgba(0, 0, 0, 0.55);
+      animation: pixelModalPop 0.25s steps(5, end) forwards;
+    }
+    .header-cart-pixel {
+      background: linear-gradient(135deg, #0f3d21 0%, #15803d 100%);
+      color: #ffffff;
+      padding: 11px 14px;
+      border-bottom: 3px solid #4ade80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    .header-cart-pixel strong {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12.5px;
+      letter-spacing: 0.4px;
+      display: block;
+    }
+    .header-cart-pixel span {
+      font-size: 10.5px;
+      color: #dcfce7;
+    }
+    .isi-cart-pixel {
+      padding: 13px 14px 16px;
+    }
+    .daftar-item-cart {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .item-cart-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-left: 4px solid #22c55e;
+      border-radius: 8px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .item-cart-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .item-cart-nama {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+      margin-bottom: 2px;
+    }
+    .item-cart-meta {
+      font-size: 10.5px;
+      color: #64748b;
+    }
+    .kontrol-qty-cart {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .btn-qty-pixel {
+      width: 26px;
+      height: 26px;
+      background: #f0fdf4;
+      color: #15803d;
+      border: 2px solid #0f3d21;
+      border-radius: 5px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-qty-pixel:active {
+      background: #dcfce7;
+    }
+    .nilai-qty-cart {
+      min-width: 22px;
+      text-align: center;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .btn-hapus-item-cart {
+      width: 26px;
+      height: 26px;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1.5px solid #fca5a5;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .form-chat-pembeli {
+      background: #ffffff;
+      border: 2px solid #86efac;
+      border-radius: 8px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+    }
+    .judul-form-chat {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      font-weight: 900;
+      color: #166534;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .grup-input-chat {
+      margin-bottom: 9px;
+    }
+    .grup-input-chat label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .input-chat-pixel,
+    .select-chat-pixel,
+    .textarea-chat-pixel {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 12px;
+      color: #0f172a;
+      background: #f8fafc;
+      outline: none;
+    }
+    .input-chat-pixel:focus,
+    .select-chat-pixel:focus,
+    .textarea-chat-pixel:focus {
+      border-color: #16a34a;
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.25);
+    }
+    .textarea-chat-pixel {
+      min-height: 54px;
+      resize: vertical;
+    }
+
+    .pratinjau-pesan-wa {
+      background: #ecfdf5;
+      border: 1.5px dashed #22c55e;
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+    }
+    .label-pratinjau-wa {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 10px;
+      font-weight: 900;
+      color: #166534;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .teks-pratinjau-wa {
+      margin: 0;
+      white-space: pre-line;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #064e3b;
+    }
+
+    .aksi-bawah-cart {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-kosongkan-cart {
+      background: #ffffff;
+      color: #b91c1c;
+      border: 2px solid #fca5a5;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-salin-chat {
+      background: #f0fdf4;
+      color: #166534;
+      border: 2px solid #22c55e;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-kirim-wa-cart {
+      flex: 1;
+      min-width: 170px;
+      text-align: center;
+      background: #16a34a;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 900;
+      border-radius: 8px;
+      border: 2px solid #07190f;
+      box-shadow: 3px 3px 0 #07190f;
+    }
+    .btn-kirim-wa-cart:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+    .cart-kosong-box {
+      background: #ffffff;
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 22px 14px;
+      text-align: center;
+      color: #64748b;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+    .toast-cart-pixel {
+      position: fixed;
+      left: 50%;
+      bottom: 72px;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 9800;
+      background: #0f3d21;
+      color: #ffffff;
+      border: 2px solid #4ade80;
+      box-shadow: 3px 3px 0 #07190f;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    .toast-cart-pixel.tampil {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .quick-menu-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-top: 11px;
+    }
+    .btn-quick-pixel {
+      background: rgba(7, 25, 15, 0.58);
+      color: #f0fdf4;
+      border: 1.5px solid rgba(74, 222, 128, 0.65);
+      box-shadow: 2px 2px 0 rgba(7, 25, 15, 0.85);
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 10px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-quick-pixel .ikon-qm {
+      font-size: 13px;
+      line-height: 1.1;
+    }
+    .btn-quick-pixel:active {
+      transform: translate(1.5px, 1.5px);
+      background: rgba(74, 222, 128, 0.22);
+      border-color: #facc15;
+    }
+
+    header p { margin: 0 0 11px; font-size: 12.5px; opacity: 0.92; }
+
+    .search-wrapper {
+      position: relative;
+    }
+    .search-box {
+      width: 100%;
+      padding: 11px 38px 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255,255,255,0.45);
+      font-size: 14px;
+      outline: none;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      transition: all 0.25s ease;
+    }
+    .search-box:focus {
+      transform: scale(1.01);
+      border-color: #facc15;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.75);
+    }
+    .btn-hapus-cari {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #ef4444;
+      color: #ffffff;
+      border: 1.5px solid #fecaca;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
+    }
+    .btn-hapus-cari:active {
+      transform: translateY(-50%) scale(0.9);
+    }
+    .btn-hapus-cari.tampil {
+      display: flex;
+    }
+
+    .container { padding: 14px 16px; }
+
+    .sembunyi-mode-cari {
+      display: none !important;
+    }
+
+    .pengumuman {
+      background: #fefce8;
+      border: 1.5px solid #facc15;
+      border-left: 5px solid #eab308;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #854d0e;
+      margin-bottom: 14px;
+      line-height: 1.4;
+      animation: turunHalus 0.45s ease-out;
+    }
+
+    .banner-iklan-wrapper {
+      position: relative;
+      margin-bottom: 16px;
+      border-radius: 16px;
+      border: 2px solid #4ade80;
+      box-shadow: 0 8px 22px rgba(15, 61, 33, 0.22), 0 0 14px rgba(74, 222, 128, 0.35);
+      overflow: hidden;
+      background: #0f3d21;
+      touch-action: pan-y;
+      user-select: none;
+      animation: turunHalus 0.5s ease-out;
+    }
+    .banner-iklan-track {
+      display: flex;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .banner-iklan-track.tanpa-transisi {
+      transition: none;
+    }
+    .slide-iklan {
+      position: relative;
+      min-width: 100%;
+      height: 164px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .slide-iklan img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0.45;
+    }
+    .slide-iklan:active img {
+      transform: scale(1.03);
+    }
+    .overlay-iklan {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(11, 46, 25, 0.92) 0%, rgba(15, 61, 33, 0.65) 62%, rgba(15, 61, 33, 0.25) 100%);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+    }
+    .top-iklan {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .badge-iklan {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f59e0b;
+      color: #1e293b;
+      border: 1.5px solid #fef08a;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.75);
+    }
+    .petunjuk-swipe {
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.88);
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .konten-iklan h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.25;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+    .konten-iklan p {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: #e2e8f0;
+      line-height: 1.35;
+      max-width: 92%;
+    }
+    .footer-iklan {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cta-iklan-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #22c55e;
+      color: #ffffff;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.55);
+    }
+    .indikator-slide {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .titik-slide {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .titik-slide.aktif {
+      width: 20px;
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+
+    .panel-pencarian {
+      display: none;
+      background: #ffffff;
+      border: 1.5px solid #facc15;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(21, 128, 61, 0.12);
+      animation: munculKartu 0.25s ease forwards;
+    }
+    .panel-pencarian.aktif {
+      display: block;
+    }
+    .judul-panel-cari {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--utama-gelap);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .info-kata-kunci {
+      font-size: 12px;
+      color: var(--teks-redup);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .info-kata-kunci strong {
+      color: var(--utama);
+    }
+    .btn-selesai-cari {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .daftar-chip-populer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip-populer {
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #4ade80;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .chip-populer:active {
+      transform: scale(0.94);
+      background: var(--utama);
+      color: #ffffff;
+    }
+
+    .judul-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .judul-section h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--teks);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill-neon-emas {
+      background: #fffbeb;
+      color: #b45309;
+      border: 1.5px solid #f59e0b;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+
+    .scroll-bestseller {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 4px 2px 12px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .scroll-bestseller::-webkit-scrollbar { display: none; }
+
+    .kartu-bs {
+      min-width: 162px;
+      max-width: 162px;
+      background: var(--kartu);
+      border-radius: 14px;
+      border: 1.5px solid #f59e0b;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+    .kartu-bs:active { transform: scale(0.97); }
+    .foto-bs {
+      width: 100%;
+      height: 95px;
+      object-fit: cover;
+    }
+    .isi-bs { padding: 8px; }
+    .label-bs {
+      display: inline-block;
+      background: linear-gradient(90deg, #f59e0b, #d97706);
+      color: white;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+    .nama-bs {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      line-height: 1.25;
+    }
+    .terjual-bs {
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .baris-filter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .kategori {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 6px;
+      scrollbar-width: none;
+      flex: 1;
+    }
+    .kategori::-webkit-scrollbar { display: none; }
+    .kategori button {
+      background: white;
+      border: 1.5px solid var(--garis);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teks);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .kategori button:active { transform: scale(0.92); }
+    .kategori button.aktif {
+      background: var(--utama);
+      color: white;
+      border: 1.5px solid #4ade80;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.45);
+    }
+    .select-urut {
+      background: #ffffff;
+      color: var(--teks);
+      border: 1.5px solid var(--garis);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      outline: none;
+      flex-shrink: 0;
+    }
+    .select-urut:focus {
+      border-color: var(--neon-hijau);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+    .kartu {
+      background: var(--kartu);
+      border-radius: 8px;
+      border: 2.5px solid #07190f;
+      outline: 1.5px solid #86efac;
+      overflow: hidden;
+      box-shadow:
+        4px 4px 0 #07190f,
+        6px 6px 0 rgba(74, 222, 128, 0.35);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      transition: transform 0.12s steps(2, end), box-shadow 0.14s steps(2, end), outline-color 0.14s ease;
+    }
+    .kartu:hover, .kartu:active {
+      outline-color: #facc15;
+      box-shadow:
+        4px 4px 0 #07190f,
+        6px 6px 0 rgba(250, 204, 21, 0.55);
+    }
+    .kartu-atas {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+    }
+    .kartu-bawah {
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .bungkus-foto {
+      position: relative;
+      overflow: hidden;
+      height: 118px;
+      flex-shrink: 0;
+      background: #e2e8f0;
+      border-bottom: 2.5px solid #07190f;
+    }
+    .foto-produk {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background-color: #e2e8f0;
+      transform: translateZ(0);
+    }
+
+    .pita-bs {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      background: #f59e0b;
+      color: #07190f;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 3px 7px;
+      border-radius: 4px;
+      border: 2px solid #07190f;
+      outline: 1px solid #fef08a;
+      box-shadow: 2px 2px 0 #07190f;
+    }
+
+    .isi-kartu {
+      padding: 9px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      justify-content: space-between;
+    }
+
+    .status {
+      display: inline-block;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 9.5px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 900;
+      margin-bottom: 6px;
+      border: 1.5px solid #07190f;
+      box-shadow: 1.5px 1.5px 0 #07190f;
+      width: fit-content;
+    }
+    .ready { background: #bbf7d0; color: #064e3b; }
+    .menipis { background: #fed7aa; color: #7c2d12; }
+    .segera { background: #e0e7ff; color: #1e1b4b; }
+
+    .nama {
+      font-weight: 800;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+      line-height: 1.25;
+      color: #0f172a;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 31px;
+    }
+    .desk {
+      font-size: 11px;
+      color: var(--teks-redup);
+      margin-bottom: 6px;
+      line-height: 1.32;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 29px;
+    }
+    .info-stok {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 6px;
+      min-height: 22px;
+      align-content: flex-start;
+    }
+    .tag {
+      background: #f8fafc;
+      border: 1.5px solid #94a3b8;
+      color: #334155;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      line-height: 1.15;
+    }
+
+    .status-terjual {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 800;
+      color: #166534;
+      background: #f0fdf4;
+      border: 1.5px solid #4ade80;
+      box-shadow: 1.5px 1.5px 0 #07190f;
+      border-radius: 4px;
+      padding: 4px 7px;
+      margin-bottom: 7px;
+    }
+    .angka-terjual {
+      color: #15803d;
+      font-weight: 800;
+    }
+
+    .btn-wa {
+      position: relative;
+      overflow: hidden;
+      display: block;
+      text-align: center;
+      background: #16a34a;
+      border: 1.5px solid #4ade80;
+      color: white;
+      text-decoration: none;
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(34, 197, 94, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn-wa:active {
+      transform: scale(0.95);
+      box-shadow: 0 0 16px rgba(74, 222, 128, 0.8);
+    }
+
+    .kosong {
+      grid-column: span 2;
+      text-align: center;
+      padding: 30px 10px;
+      color: var(--teks-redup);
+      font-size: 13px;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      animation: munculKartu 0.35s ease forwards;
+    }
+
+    .footer-toko {
+      margin: 22px 0 6px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 11px;
+      color: var(--teks-redup);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .footer-toko strong {
+      color: var(--teks);
+      font-size: 12px;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .btn-wa-kecil {
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1.5px solid #4ade80;
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-naik-atas {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 900;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--utama-gelap);
+      color: #ffffff;
+      border: 2px solid #4ade80;
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.55);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .btn-naik-atas.muncul {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Main Menu Drawer & Modal (Pixel + Aesthetic) */
+    .overlay-main-menu {
+      position: fixed;
+      inset: 0;
+      z-index: 9550;
+      background: rgba(4, 15, 9, 0.76);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .overlay-main-menu.tampil {
+      display: flex;
+    }
+    .kotak-main-menu {
+      width: 100%;
+      max-width: 516px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #f8fafc;
+      color: var(--teks);
+      border-radius: 12px;
+      border: 3px solid #15803d;
+      outline: 2.5px solid #4ade80;
+      box-shadow:
+        0 0 0 5px #07190f,
+        0 -8px 28px rgba(0, 0, 0, 0.5);
+      animation: pixelModalPop 0.26s steps(5, end) forwards;
+    }
+    .header-main-menu {
+      background: linear-gradient(135deg, #0f3d21 0%, #15803d 100%);
+      color: #ffffff;
+      padding: 12px 14px;
+      border-bottom: 3px solid #4ade80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .judul-mm-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .ikon-kotak-pixel {
+      width: 30px;
+      height: 30px;
+      background: #facc15;
+      color: #07190f;
+      border: 2px solid #07190f;
+      box-shadow: 2px 2px 0 #07190f;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 900;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .judul-mm-teks strong {
+      display: block;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12.5px;
+      letter-spacing: 0.4px;
+    }
+    .judul-mm-teks span {
+      display: block;
+      font-size: 10.5px;
+      color: #dcfce7;
+      opacity: 0.92;
+    }
+    .isi-main-menu {
+      padding: 14px;
+    }
+    .seksi-mm-label {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #166534;
+      letter-spacing: 0.6px;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .grid-nav-pixel {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .kartu-nav-pixel {
+      background: #ffffff;
+      border: 2px solid #0f3d21;
+      box-shadow: 3px 3px 0 #86efac;
+      border-radius: 8px;
+      padding: 10px 11px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .kartu-nav-pixel:hover {
+      border-color: #16a34a;
+      box-shadow: 3px 3px 0 #4ade80;
+    }
+    .kartu-nav-pixel:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #4ade80;
+    }
+    .kartu-nav-pixel .top-knp {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+    }
+    .kartu-nav-pixel .badge-knp {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 9px;
+      font-weight: 900;
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #facc15;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .kartu-nav-pixel strong {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .kartu-nav-pixel span {
+      font-size: 10.5px;
+      color: #64748b;
+      line-height: 1.3;
+    }
+
+    .kartu-info-pixel {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-left: 4px solid #4ade80;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #334155;
+    }
+    .kartu-info-pixel strong {
+      color: #0f3d21;
+    }
+
+    .aksi-bawah-mm {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-mm-wa {
+      flex: 1;
+      text-align: center;
+      background: #16a34a;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      border-radius: 8px;
+      border: 2px solid #07190f;
+      box-shadow: 3px 3px 0 #07190f;
+    }
+    .btn-mm-wa:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    /* Modal Pop Up Announcement */
+    .overlay-popup-ann {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: rgba(4, 15, 9, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .overlay-popup-ann.tampil {
+      display: flex;
+      opacity: 1;
+    }
+    .kotak-popup-ann {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      color: var(--teks);
+      border-radius: 20px;
+      border: 2px solid #4ade80;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      transform: translateY(14px) scale(0.97);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+    .overlay-popup-ann.tampil .kotak-popup-ann {
+      transform: translateY(0) scale(1);
+    }
+    .banner-popup-ann {
+      position: relative;
+      height: 196px;
+      background: #0f3d21;
+      overflow: hidden;
+    }
+    .banner-popup-ann img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0.55;
+    }
+    .banner-popup-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(7, 25, 15, 0.35) 0%, rgba(7, 25, 15, 0.9) 100%);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+    }
+    .top-bar-popup {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .badge-popup-ann {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f59e0b;
+      color: #1e293b;
+      border: 1px solid #fef08a;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .btn-close-popup-x {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.8);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      font-size: 15px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .btn-close-popup-x:active {
+      transform: scale(0.92);
+    }
+    .judul-banner-popup {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.25;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+    .isi-popup-ann {
+      padding: 14px 16px 12px;
+    }
+    .desk-popup-ann {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.45;
+    }
+    .aksi-popup-ann {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-aksi-popup-wa {
+      flex: 1;
+      text-align: center;
+      background: #16a34a;
+      color: #ffffff;
+      border: 1.5px solid #4ade80;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+    }
+    .btn-aksi-popup-tutup {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .kolom-bawah-popup {
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #334155;
+    }
+    .label-jangan-tampil {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .label-jangan-tampil input {
+      width: 15px;
+      height: 15px;
+      accent-color: #15803d;
+      cursor: pointer;
+    }
+    .ket-durasi-jam {
+      font-size: 11px;
+      font-weight: 700;
+      color: #15803d;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    @keyframes pixelTapCard {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.9);
+      }
+      35% {
+        transform: scale(0.95);
+        box-shadow:
+          -4px 0 0 0 #4ade80,
+          4px 0 0 0 #4ade80,
+          0 -4px 0 0 #facc15,
+          0 4px 0 0 #facc15;
+      }
+      70% {
+        transform: scale(1.02);
+        box-shadow:
+          -6px 0 0 0 rgba(74, 222, 128, 0.45),
+          6px 0 0 0 rgba(74, 222, 128, 0.45),
+          0 -6px 0 0 rgba(250, 204, 21, 0.45),
+          0 6px 0 0 rgba(250, 204, 21, 0.45);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: none;
+      }
+    }
+
+    @keyframes pixelModalPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.86);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.03);
+      }
+      75% {
+        transform: scale(0.99);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes pixelSparkleFly {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0.4);
+      }
+    }
+
+    .kartu, .kartu-bs {
+      cursor: pointer;
+    }
+
+    .kartu.pixel-klik, .kartu-bs.pixel-klik {
+      animation: pixelTapCard 0.32s steps(4, end);
+      border-color: #22c55e !important;
+    }
+
+    .partikel-pixel {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      pointer-events: none;
+      z-index: 9998;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
+      animation: pixelSparkleFly 0.42s steps(5, end) forwards;
+    }
+
+    .hint-detail-produk {
+      font-size: 10px;
+      font-weight: 700;
+      color: #15803d;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Modal Deskripsi Lengkap Produk (Tema Pixel) */
+    .overlay-detail-produk {
+      position: fixed;
+      inset: 0;
+      z-index: 9600;
+      background: rgba(4, 15, 9, 0.76);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .overlay-detail-produk.tampil {
+      display: flex;
+    }
+    .kotak-detail-pixel {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #ffffff;
+      color: var(--teks);
+      border-radius: 6px;
+      border: 3px solid #15803d;
+      outline: 3px solid #4ade80;
+      box-shadow:
+        0 0 0 6px #07190f,
+        6px 6px 0 6px rgba(0, 0, 0, 0.45);
+      animation: pixelModalPop 0.28s steps(5, end) forwards;
+      position: relative;
+    }
+    .header-detail-pixel {
+      background: #0f3d21;
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid #4ade80;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: 0.6px;
+    }
+    .badge-pixel-tag {
+      background: #facc15;
+      color: #07190f;
+      padding: 2px 7px;
+      border: 2px solid #07190f;
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .btn-close-pixel {
+      width: 28px;
+      height: 28px;
+      background: #ef4444;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: 2px 2px 0 #07190f;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-close-pixel:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+    .foto-detail-wrap {
+      position: relative;
+      height: 185px;
+      background: #0b2e19;
+      border-bottom: 3px solid #cbd5e1;
+    }
+    .foto-detail-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .status-detail-pill {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 2px solid #07190f;
+      box-shadow: 2px 2px 0 #07190f;
+    }
+    .isi-detail-pixel {
+      padding: 14px 16px 16px;
+    }
+    .kat-detail-pixel {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: #15803d;
+      margin-bottom: 4px;
+    }
+    .judul-detail-pixel {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+    .kotak-desk-lengkap {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-left: 5px solid #22c55e;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #334155;
+      margin-bottom: 12px;
+    }
+    .grid-spek-pixel {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .item-spek-pixel {
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      padding: 7px 9px;
+    }
+    .label-spek-pixel {
+      display: block;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 10px;
+      font-weight: 800;
+      color: #166534;
+      margin-bottom: 2px;
+    }
+    .nilai-spek-pixel {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .list-keunggulan-pixel {
+      margin: 0 0 12px;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .list-keunggulan-pixel li {
+      font-size: 12px;
+      color: #1e293b;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .kotak-pixel-bit {
+      color: #16a34a;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 900;
+    }
+    .btn-wa-pixel {
+      display: block;
+      text-align: center;
+      background: #16a34a;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      border: 2px solid #07190f;
+      box-shadow: 3px 3px 0 #07190f;
+      transition: transform 0.1s ease;
+    }
+    .btn-wa-pixel:active {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+  
+
+    /* Banner Sapaan Real-Time & Jam Berjalan (Wilayah Lokal Pembeli) */
+    .banner-sapaan-realtime {
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      border: 2px solid #07190f;
+      outline: 1.5px solid #4ade80;
+      box-shadow: 3px 3px 0 #07190f;
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      animation: turunHalus 0.4s ease-out;
+    }
+    .bingkai-website.tema-lunar .banner-sapaan-realtime {
+      background: linear-gradient(135deg, #0f261b 0%, #153526 100%);
+      border-color: #040d08;
+      outline-color: #38bdf8;
+      box-shadow: 3px 3px 0 #040d08, 0 0 12px rgba(56, 189, 248, 0.22);
+    }
+    .sapaan-kiri {
+      min-width: 0;
+      flex: 1;
+    }
+    .baris-sapaan-utama {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f3d21;
+      line-height: 1.3;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .bingkai-website.tema-lunar .baris-sapaan-utama {
+      color: #ecfdf5;
+    }
+    .tag-nama-pembeli {
+      display: inline-block;
+      background: #facc15;
+      color: #07190f;
+      border: 1.5px solid #07190f;
+      border-radius: 4px;
+      padding: 0 6px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .sub-sapaan-wilayah {
+      margin-top: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #166534;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bingkai-website.tema-lunar .sub-sapaan-wilayah {
+      color: #86efac;
+    }
+    .kotak-jam-realtime {
+      background: #07190f;
+      color: #4ade80;
+      border: 2px solid #15803d;
+      outline: 1.5px solid #facc15;
+      border-radius: 6px;
+      padding: 5px 8px;
+      text-align: right;
+      flex-shrink: 0;
+      box-shadow: 2px 2px 0 rgba(7, 25, 15, 0.45);
+    }
+    .bingkai-website.tema-lunar .kotak-jam-realtime {
+      border-color: #38bdf8;
+      color: #fef08a;
+    }
+    .angka-jam-realtime {
+      display: block;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      line-height: 1.1;
+    }
+    .zona-jam-realtime {
+      display: block;
+      margin-top: 2px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 9px;
+      font-weight: 800;
+      color: #fef08a;
+      opacity: 0.92;
+    }
+    .bingkai-website.tema-lunar .zona-jam-realtime {
+      color: #bae6fd;
+    }
+
+    /* Solar / Lunar Pixel Theme System */
+    .bingkai-website.tema-lunar {
+      --latar: #0c1712;
+      --kartu: #14261d;
+      --teks: #ecfdf5;
+      --teks-redup: #94b8a6;
+      --garis: #264938;
+      background-color: var(--latar);
+      color: var(--teks);
+      outline-color: #38bdf8;
+      box-shadow:
+        6px 6px 0 #040d08,
+        0 0 22px rgba(56, 189, 248, 0.32);
+    }
+    .bingkai-website.tema-lunar::before {
+      border-color: #38bdf8;
+    }
+    .bingkai-website.tema-lunar .pengumuman {
+      background: #1a2414;
+      border-color: #eab308;
+      border-left-color: #facc15;
+      color: #fef08a;
+    }
+    .bingkai-website.tema-lunar .panel-pencarian,
+    .bingkai-website.tema-lunar .kartu-bs,
+    .bingkai-website.tema-lunar .kartu,
+    .bingkai-website.tema-lunar .footer-toko,
+    .bingkai-website.tema-lunar .select-urut {
+      background: var(--kartu);
+      border-color: #264938;
+      color: var(--teks);
+    }
+    .bingkai-website.tema-lunar .kartu {
+      border-color: #040d08;
+      outline-color: #38bdf8;
+      box-shadow:
+        4px 4px 0 #040d08,
+        6px 6px 0 rgba(56, 189, 248, 0.25);
+    }
+    .bingkai-website.tema-lunar .bungkus-foto {
+      border-bottom-color: #040d08;
+      background: #0d1c15;
+    }
+    .bingkai-website.tema-lunar .nama,
+    .bingkai-website.tema-lunar .judul-section h2,
+    .bingkai-website.tema-lunar .footer-toko strong {
+      color: #f0fdf4;
+    }
+    .bingkai-website.tema-lunar .info-stok {
+      color: #cbd5e1;
+    }
+    .bingkai-website.tema-lunar .tag {
+      background: #0d1c15;
+      border-color: #3b6e55;
+      color: #a7f3d0;
+    }
+    .bingkai-website.tema-lunar .status-terjual {
+      background: #0d2218;
+      border-color: #34d399;
+      color: #a7f3d0;
+      box-shadow: 1.5px 1.5px 0 #040d08;
+    }
+    .bingkai-website.tema-lunar .angka-terjual,
+    .bingkai-website.tema-lunar .hint-detail-produk {
+      color: #4ade80;
+    }
+    .bingkai-website.tema-lunar .kategori button {
+      background: #14261d;
+      border-color: #264938;
+      color: #d1fae5;
+    }
+    .bingkai-website.tema-lunar .kategori button.aktif {
+      background: #15803d;
+      color: #ffffff;
+      border-color: #4ade80;
+    }
+    .bingkai-website.tema-lunar .chip-populer {
+      background: #0d2218;
+      color: #86efac;
+      border-color: #22c55e;
+    }
+
+    /* Switch Geser Kiri (Lunar/Dark) & Kanan (Solar/Light) dengan Animasi Pixel */
+    .kontrol-mode-solar-lunar {
+      background: #ffffff;
+      border: 2px solid #0f3d21;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 2px 2px 0 #86efac;
+    }
+    .bingkai-website.tema-lunar .kontrol-mode-solar-lunar {
+      background: #14261d;
+      border-color: #38bdf8;
+      box-shadow: 2px 2px 0 #040d08;
+    }
+    .info-mode-sl strong {
+      display: block;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .info-mode-sl span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--teks-redup);
+    }
+
+    .saklar-pixel-sl {
+      position: relative;
+      width: 96px;
+      height: 36px;
+      border-radius: 999px;
+      border: 2.5px solid #07190f;
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+      overflow: hidden;
+      transition: background 0.35s ease, box-shadow 0.35s ease;
+      background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%);
+      box-shadow: 2px 2px 0 #07190f, 0 0 12px rgba(56, 189, 248, 0.45);
+    }
+    .saklar-pixel-sl.is-solar {
+      background: linear-gradient(90deg, #38bdf8 0%, #fde047 100%);
+      box-shadow: 2px 2px 0 #07190f, 0 0 12px rgba(250, 204, 21, 0.55);
+    }
+
+    .label-track-sl {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 9px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 9px;
+      font-weight: 900;
+      pointer-events: none;
+    }
+    .teks-track-lunar {
+      color: #bae6fd;
+    }
+    .teks-track-solar {
+      color: #78350f;
+    }
+
+    .knob-pixel-sl {
+      position: absolute;
+      top: 2.5px;
+      left: 2.5px;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
+      transform: translateX(0px);
+    }
+    .saklar-pixel-sl.is-solar .knob-pixel-sl {
+      transform: translateX(61px);
+      background: #fef08a;
+      border-color: #07190f;
+    }
+    .saklar-pixel-sl.sedang-geser .knob-pixel-sl {
+      transform: scale(1.12) translateX(0px);
+    }
+    .saklar-pixel-sl.is-solar.sedang-geser .knob-pixel-sl {
+      transform: scale(1.12) translateX(61px);
+    }
+
+    /* Pixel Sun & Pixel Moon SVG Icon Animation */
+    .ikon-pixel-sl {
+      width: 16px;
+      height: 16px;
+      image-rendering: pixelated;
+      transition: transform 0.4s ease;
+    }
+    .saklar-pixel-sl.is-solar .ikon-pixel-sl {
+      animation: putarPelanMatahariPixel 4s linear infinite;
+    }
+    @keyframes putarPelanMatahariPixel {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Sub-Modal Akun & Setting di dalam Main Menu */
+    .panel-akun-sl,
+    .panel-setting-sl {
+      background: #ffffff;
+      border: 2px solid #0f3d21;
+      border-radius: 8px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+    }
+    .bingkai-website.tema-lunar .panel-akun-sl,
+    .bingkai-website.tema-lunar .panel-setting-sl {
+      background: #14261d;
+      border-color: #38bdf8;
+      color: #ecfdf5;
+    }
+    .btn-simpan-akun-pixel {
+      background: #16a34a;
+      color: #ffffff;
+      border: 2px solid #07190f;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 #07190f;
+    }
+    .btn-simpan-akun-pixel:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Layar Loading Website -->
+  <div id="preloader" aria-live="polite">
+    <div class="wadah-logo-loading">
+      <div class="cincin-neon"></div>
+      <div class="logo-gerak">
+        <img id="imgLogoPreloader" alt="Logo Toko·U·Jayaku">
+      </div>
+    </div>
+    <div class="teks-loading">Toko·U·Jayaku</div>
+    <div class="subteks-loading">Menyiapkan katalog harian...</div>
+    <div class="bar-loading-track" aria-hidden="true">
+      <div class="bar-loading-fill"></div>
+    </div>
+  </div>
+
+  <!-- Main Menu Drawer (Pixel + Aesthetic) -->
+  <div class="overlay-main-menu" id="overlayMainMenu" role="dialog" aria-modal="true" aria-labelledby="judulMainMenu" onclick="tutupMainMenuJikaLuar(event)">
+    <div class="kotak-main-menu">
+      <div class="header-main-menu">
+        <div class="judul-mm-wrap">
+          <div class="ikon-kotak-pixel">☰</div>
+          <div class="judul-mm-teks">
+            <strong id="judulMainMenu">[ MAIN MENU ] Toko·U·Jayaku</strong>
+            <span>Navigasi cepat katalog & info toko</span>
+          </div>
+        </div>
+        <button type="button" class="btn-close-pixel" onclick="tutupMainMenu()" aria-label="Tutup Main Menu">X</button>
+      </div>
+
+      <div class="isi-main-menu">
+        <div class="seksi-mm-label">■ AKUN & SETTING (SOLAR / LUNAR MODE)</div>
+        <div class="grid-nav-pixel">
+          <button type="button" class="kartu-nav-pixel" onclick="togglePanelMenu('panelAkunMenu')">
+            <div class="top-knp"><span>👤</span><span class="badge-knp" id="badgeNamaAkunMenu">TAMU</span></div>
+            <strong>Akun Pembeli</strong>
+            <span>Atur nama & catatan bawaan chat</span>
+          </button>
+          <button type="button" class="kartu-nav-pixel" onclick="togglePanelMenu('panelSettingMenu')">
+            <div class="top-knp"><span>⚙️</span><span class="badge-knp" id="badgeStatusModeSL">SOLAR</span></div>
+            <strong>Setting Mode</strong>
+            <span>Geser Solar (Light) / Lunar (Dark)</span>
+          </button>
+        </div>
+
+        <div id="panelAkunMenu" class="panel-akun-sl" style="display:none;">
+          <div class="seksi-mm-label" style="margin-bottom:6px;">👤 PROFIL AKUN LOKAL</div>
+          <div class="grup-input-chat">
+            <label for="inputAkunNama">Nama Panggilan Pembeli</label>
+            <input type="text" id="inputAkunNama" class="input-chat-pixel" placeholder="Contoh: Jhony / Ibu Rina">
+          </div>
+          <div class="grup-input-chat" style="margin-bottom:8px;">
+            <label for="inputAkunCatatan">Catatan Default Pesanan</label>
+            <input type="text" id="inputAkunCatatan" class="input-chat-pixel" placeholder="Contoh: kirim sore / ambil di toko">
+          </div>
+          <button type="button" class="btn-simpan-akun-pixel" onclick="simpanProfilAkunLokal()">Simpan Profil Akun</button>
+        </div>
+
+        <div id="panelSettingMenu" class="panel-setting-sl" style="display:none;">
+          <div class="seksi-mm-label" style="margin-bottom:6px;">⚙️ SETTING TEMA: SOLAR / LUNAR PIXEL MODE</div>
+          <div class="kontrol-mode-solar-lunar" style="margin-bottom:0;">
+            <div class="info-mode-sl">
+              <strong id="teksStatusModeSL">Solar Mode (Light)</strong>
+              <span id="subStatusModeSL">Geser kiri: Lunar (Dark) • Geser kanan: Solar (Light)</span>
+            </div>
+            <button type="button" id="btnSaklarSolarLunar" class="saklar-pixel-sl is-solar" onclick="toggleSolarLunarMode()" aria-label="Geser Mode Solar Light atau Lunar Dark" role="switch" aria-checked="true">
+              <span class="label-track-sl">
+                <span class="teks-track-lunar">🌙</span>
+                <span class="teks-track-solar">☀️</span>
+              </span>
+              <span class="knob-pixel-sl">
+                <svg id="svgIkonPixelSL" class="ikon-pixel-sl" viewBox="0 0 16 16" aria-hidden="true">
+                  <!-- Pixel Sun default -->
+                  <rect x="7" y="1" width="2" height="2" fill="#f59e0b"/>
+                  <rect x="7" y="13" width="2" height="2" fill="#f59e0b"/>
+                  <rect x="1" y="7" width="2" height="2" fill="#f59e0b"/>
+                  <rect x="13" y="7" width="2" height="2" fill="#f59e0b"/>
+                  <rect x="3" y="3" width="2" height="2" fill="#fbbf24"/>
+                  <rect x="11" y="3" width="2" height="2" fill="#fbbf24"/>
+                  <rect x="3" y="11" width="2" height="2" fill="#fbbf24"/>
+                  <rect x="11" y="11" width="2" height="2" fill="#fbbf24"/>
+                  <rect x="5" y="5" width="6" height="6" fill="#f97316"/>
+                  <rect x="6" y="6" width="4" height="4" fill="#fef08a"/>
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="seksi-mm-label">■ JALUR CEPAT KATALOG</div>
+        <div class="grid-nav-pixel">
+          <button type="button" class="kartu-nav-pixel" onclick="loncatKeBagian('bannerIklanWrapper')">
+            <div class="top-knp"><span>📢</span><span class="badge-knp">RESTOK</span></div>
+            <strong>Info & Restok</strong>
+            <span>Cek pengumuman & barang baru masuk</span>
+          </button>
+          <button type="button" class="kartu-nav-pixel" onclick="loncatKeBagian('bagianBestSeller')">
+            <div class="top-knp"><span>🔥</span><span class="badge-knp">TOP</span></div>
+            <strong>Paling Laris</strong>
+            <span>Lihat produk Best Seller favorit</span>
+          </button>
+          <button type="button" class="kartu-nav-pixel" onclick="loncatKeKategoriDariMenu('Semua')">
+            <div class="top-knp"><span>📦</span><span class="badge-knp">ALL</span></div>
+            <strong>Semua Barang</strong>
+            <span>Tampilkan seluruh daftar katalog</span>
+          </button>
+          <button type="button" class="kartu-nav-pixel" onclick="fokusCariDariMenu()">
+            <div class="top-knp"><span>🔎</span><span class="badge-knp">CARI</span></div>
+            <strong>Cari Barang</strong>
+            <span>Ketik kata kunci & cek chip populer</span>
+          </button>
+        </div>
+
+        <div class="seksi-mm-label">■ KATEGORI TOKO</div>
+        <div class="grid-nav-pixel" style="margin-bottom: 12px;">
+          <button type="button" class="kartu-nav-pixel" onclick="loncatKeKategoriDariMenu('Sembako & Bumbu')">
+            <div class="top-knp"><span>🍚</span><span class="badge-knp">KAT 1</span></div>
+            <strong>Sembako & Bumbu</strong>
+            <span>Indomie, kecap, saus & bumbu</span>
+          </button>
+          <button type="button" class="kartu-nav-pixel" onclick="loncatKeKategoriDariMenu('Bahan Masak')">
+            <div class="top-knp"><span>🍗</span><span class="badge-knp">KAT 2</span></div>
+            <strong>Bahan Masak</strong>
+            <span>Nugget, bakso, ayam & tahu</span>
+          </button>
+          <button type="button" class="kartu-nav-pixel" onclick="loncatKeKategoriDariMenu('Snack')">
+            <div class="top-knp"><span>🥤</span><span class="badge-knp">KAT 3</span></div>
+            <strong>Snack & Minuman</strong>
+            <span>Milo, kerupuk & jajanan ringan</span>
+          </button>
+          <button type="button" class="kartu-nav-pixel" onclick="bukaCartDariMenu()">
+            <div class="top-knp"><span>🛒</span><span class="badge-knp" id="badgeCartMenu">0 QTY</span></div>
+            <strong>Cart & Chat WA</strong>
+            <span>Atur daftar item & kirim chat pesanan</span>
+          </button>
+        </div>
+
+        <div class="kartu-info-pixel">
+          <strong>Catatan Pemesanan:</strong> Harga produk tidak ditampilkan langsung di katalog—ketuk barang untuk detail lengkap, klik <strong>+Cart</strong> untuk menyusun daftar, atau chat WhatsApp langsung.
+        </div>
+
+        <div class="aksi-bawah-mm">
+          <a class="btn-mm-wa" href="https://wa.me/6281374762015?text=Halo%20Toko%C2%B7U%C2%B7Jayaku%2C%20saya%20mau%20tanya%20harga%20dan%20stok%20barang%20dari%20Main%20Menu." target="_blank" rel="noopener noreferrer">💬 Chat WhatsApp Toko →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Deskripsi Lengkap Produk (Tema Pixel) -->
+  <div class="overlay-detail-produk" id="overlayDetailProduk" role="dialog" aria-modal="true" aria-labelledby="judulDetailProduk" onclick="tutupModalDetailJikaLuar(event)">
+    <div class="kotak-detail-pixel">
+      <div class="header-detail-pixel">
+        <span>[ DETAIL ITEM ] <span class="badge-pixel-tag">PIXEL INFO</span></span>
+        <button type="button" class="btn-close-pixel" onclick="tutupModalDetailProduk()" aria-label="Tutup Detail">X</button>
+      </div>
+      <div class="foto-detail-wrap">
+        <img id="imgDetailProduk" src="" alt="Foto Detail Produk" onerror="pasangFallbackGambar(this)">
+        <span class="status-detail-pill ready" id="statusDetailProduk">Tersedia</span>
+      </div>
+      <div class="isi-detail-pixel">
+        <div class="kat-detail-pixel" id="katDetailProduk">KATEGORI</div>
+        <h3 class="judul-detail-pixel" id="judulDetailProduk">Nama Produk</h3>
+        <div class="kotak-desk-lengkap" id="deskLengkapProduk">Deskripsi lengkap produk.</div>
+        <div class="grid-spek-pixel">
+          <div class="item-spek-pixel">
+            <span class="label-spek-pixel">ISI / TAKARAN</span>
+            <span class="nilai-spek-pixel" id="spekIsiProduk">-</span>
+          </div>
+          <div class="item-spek-pixel">
+            <span class="label-spek-pixel">PENYIMPANAN</span>
+            <span class="nilai-spek-pixel" id="spekSimpanProduk">-</span>
+          </div>
+          <div class="item-spek-pixel">
+            <span class="label-spek-pixel">INFO STOK</span>
+            <span class="nilai-spek-pixel" id="spekStokProduk">-</span>
+          </div>
+          <div class="item-spek-pixel">
+            <span class="label-spek-pixel">TERJUAL</span>
+            <span class="nilai-spek-pixel" id="spekTerjualProduk">-</span>
+          </div>
+        </div>
+        <ul class="list-keunggulan-pixel" id="listKeunggulanProduk"></ul>
+        <div class="tags" id="tagsDetailProduk" style="margin-bottom:12px;"></div>
+        <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:stretch;">
+          <a id="linkWaDetailProduk" class="btn-wa-pixel" href="#" target="_blank" rel="noopener noreferrer">💬 Tanya Harga WA →</a>
+          <button type="button" id="btnTambahCartDetail" class="btn-tambah-cart" style="padding:0 14px; font-size:12px;">+Cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop Up Announcement Masuk Website -->
+  <div class="overlay-popup-ann" id="overlayPopupAnn" role="dialog" aria-modal="true" aria-labelledby="judulPopupAnn">
+    <div class="kotak-popup-ann">
+      <div class="banner-popup-ann">
+        <img id="imgPopupAnn" src="" alt="Banner Pengumuman" onerror="pasangFallbackGambar(this)">
+        <div class="banner-popup-overlay">
+          <div class="top-bar-popup">
+            <span class="badge-popup-ann" id="badgePopupAnn">📢 PENGUMUMAN</span>
+            <button type="button" class="btn-close-popup-x" onclick="tutupPopupAnn()" aria-label="Tutup Pop Up">✕</button>
+          </div>
+          <h3 class="judul-banner-popup" id="judulPopupAnn">Info Terbaru Toko</h3>
+        </div>
+      </div>
+      <div class="isi-popup-ann">
+        <p class="desk-popup-ann" id="deskPopupAnn"></p>
+        <div class="aksi-popup-ann">
+          <a id="linkWaPopupAnn" class="btn-aksi-popup-wa" href="#" target="_blank" rel="noopener noreferrer">Tanya Info via WA →</a>
+          <button type="button" class="btn-aksi-popup-tutup" onclick="tutupPopupAnn()">Tutup</button>
+        </div>
+        <div class="kolom-bawah-popup">
+          <label class="label-jangan-tampil" for="cbJanganTampilJam">
+            <input type="checkbox" id="cbJanganTampilJam">
+            <span>Jangan Tampilkan Lagi</span>
+          </label>
+          <span class="ket-durasi-jam">Durasi 1 Jam</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cart & Format Chat Pembeli Terstruktur -->
+  <div class="overlay-cart-modal" id="overlayKeranjang" role="dialog" aria-modal="true" aria-labelledby="judulModalKeranjang" onclick="tutupKeranjangJikaLuar(event)">
+    <div class="kotak-cart-pixel">
+      <div class="header-cart-pixel">
+        <div>
+          <strong id="judulModalKeranjang">[ CART & CHAT PEMBELI ]</strong>
+          <span id="subJudulKeranjang">Susun daftar barang & format pesan WhatsApp terstruktur</span>
+        </div>
+        <button type="button" class="btn-close-pixel" onclick="tutupModalKeranjang()" aria-label="Tutup Cart">X</button>
+      </div>
+
+      <div class="isi-cart-pixel">
+        <div class="seksi-mm-label">■ DAFTAR ITEM CART (<span id="jumlahVarianCart">0</span> ITEM)</div>
+        <div id="wadahDaftarCart" class="daftar-item-cart"></div>
+
+        <div class="form-chat-pembeli">
+          <div class="judul-form-chat">
+            <span>💬 FORMAT CHAT PEMBELI TERSTRUKTUR</span>
+            <span style="font-size:10px; color:#15803d;">OTOMATIS TERSUSUN</span>
+          </div>
+
+          <div class="grup-input-chat">
+            <label for="inputNamaPembeli">Nama Pembeli / Panggilan</label>
+            <input type="text" id="inputNamaPembeli" class="input-chat-pixel" placeholder="Contoh: Ibu Rina / Budi" oninput="renderPratinjauChatPembeli()">
+          </div>
+
+          <div class="grup-input-chat">
+            <label for="selectJenisPesanan">Keperluan / Tujuan Chat</label>
+            <select id="selectJenisPesanan" class="select-chat-pixel" onchange="renderPratinjauChatPembeli()">
+              <option value="Tanya Harga & Ketersediaan Stok">Tanya Harga & Ketersediaan Stok</option>
+              <option value="Pesan / Sisihkan Barang">Pesan / Sisihkan Barang</option>
+              <option value="Ambil Langsung ke Toko">Ambil Langsung ke Toko</option>
+              <option value="Antar / Kirim ke Rumah">Antar / Kirim ke Rumah</option>
+            </select>
+          </div>
+
+          <div class="grup-input-chat" style="margin-bottom:0;">
+            <label for="inputCatatanPembeli">Catatan Tambahan (Opsional)</label>
+            <textarea id="inputCatatanPembeli" class="textarea-chat-pixel" placeholder="Contoh: minta yang masih bagus ya, atau detail alamat/jam ambil..." oninput="renderPratinjauChatPembeli()"></textarea>
+          </div>
+        </div>
+
+        <div class="pratinjau-pesan-wa">
+          <div class="label-pratinjau-wa">
+            <span>📄 PRATINJAU PESAN WHATSAPP</span>
+            <span id="statusSiapKirimCart">Siap dikirim</span>
+          </div>
+          <pre id="pratinjauChatPembeli" class="teks-pratinjau-wa"></pre>
+        </div>
+
+        <div class="aksi-bawah-cart">
+          <button type="button" class="btn-kosongkan-cart" onclick="kosongkanKeranjang()">Kosongkan</button>
+          <button type="button" class="btn-salin-chat" onclick="salinFormatChatPembeli()">Salin Teks</button>
+          <a id="linkKirimWaCart" class="btn-kirim-wa-cart" href="#" target="_blank" rel="noopener noreferrer" onclick="return validasiKirimWaCart(event)">💬 Kirim Chat ke WA →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastCartPixel" class="toast-cart-pixel" aria-live="polite"></div>
+
+  <!-- Bingkai Utama Website dengan Outline -->
+  <div class="bingkai-website" id="bingkaiUtama">
+    <header id="atasHalaman">
+      <div class="header-top">
+        <div class="header-baris-brand">
+          <div class="brand-kiri" id="brandKiri" onclick="animasiSentuhBrand()" title="Toko·U·Jayaku">
+            <div class="logo-header-box">
+              <img id="imgLogoHeader" alt="Logo Toko·U·Jayaku">
+            </div>
+            <div class="brand-teks">
+              <h1 class="judul-brand-cartoony" aria-label="Toko·U·Jayaku">
+                <span class="huruf-brand" style="--i:0">T</span><span class="huruf-brand" style="--i:1">o</span><span class="huruf-brand" style="--i:2">k</span><span class="huruf-brand" style="--i:3">o</span><span class="huruf-brand" style="--i:4">·</span><span class="huruf-brand" style="--i:5">U</span><span class="huruf-brand" style="--i:6">·</span><span class="huruf-brand" style="--i:7">J</span><span class="huruf-brand" style="--i:8">a</span><span class="huruf-brand" style="--i:9">y</span><span class="huruf-brand" style="--i:10">a</span><span class="huruf-brand" style="--i:11">k</span><span class="huruf-brand" style="--i:12">u</span>
+              </h1>
+              <span class="sub-brand">Katalog Toko Kelontong Harian</span>
+            </div>
+          </div>
+        </div>
+        <div class="header-kanan">
+          <span class="badge-buka"><span class="titik-aktif"></span> Buka</span>
+          <div class="header-kanan-grup">
+            <button type="button" id="btnHeaderCart" class="btn-cart-pixel" onclick="bukaModalKeranjang()" aria-label="Buka Cart">🛒 CART <span id="badgeCartHeader" class="badge-jumlah-cart kosong-badge">0</span></button>
+            <button type="button" class="btn-main-menu-pixel" onclick="bukaMainMenu()" aria-label="Buka Main Menu">☰ MENU</button>
+          </div>
+        </div>
+      </div>
+      <p>Cek ketersediaan barang & tanya harga via WhatsApp</p>
+      <div class="search-wrapper">
+        <input type="text" id="inputCari" class="search-box" placeholder="Cari barang... (cth: nugget, indomie, milo)" oninput="saatKetikCari()">
+        <button type="button" id="btnHapusCari" class="btn-hapus-cari" onclick="resetPencarian()" aria-label="Hapus pencarian">✕</button>
+      </div>
+
+      <!-- Quick Menu Bar (Pixel + Aesthetic) -->
+      <nav class="quick-menu-bar" aria-label="Menu cepat">
+        <button type="button" class="btn-quick-pixel" onclick="loncatKeBagian('bagianBestSeller')">
+          <span class="ikon-qm">🔥</span>
+          <span>LARIS</span>
+        </button>
+        <button type="button" class="btn-quick-pixel" onclick="loncatKeKategoriDariMenu('Semua')">
+          <span class="ikon-qm">📦</span>
+          <span>KATALOG</span>
+        </button>
+        <button type="button" class="btn-quick-pixel" onclick="bukaModalKeranjang()">
+          <span class="ikon-qm">🛒</span>
+          <span>CART</span>
+        </button>
+        <button type="button" class="btn-quick-pixel" onclick="bukaMainMenu()">
+          <span class="ikon-qm">🕹️</span>
+          <span>MENU</span>
+        </button>
+      </nav>
+    </header>
+
+    <div class="container">
+      <div class="banner-sapaan-realtime" id="bannerSapaanRealtime" aria-live="off">
+        <div class="sapaan-kiri">
+          <div class="baris-sapaan-utama" id="teksSapaanRealtime">
+            <span>👋 Halo</span> <span class="tag-nama-pembeli">Pembeli</span><span>, Selamat Datang!</span>
+          </div>
+          <div class="sub-sapaan-wilayah" id="teksWilayahRealtime">📍 Waktu lokal perangkat pembeli</div>
+        </div>
+        <div class="kotak-jam-realtime" title="Jam berjalan real-time sesuai wilayah perangkat">
+          <span class="angka-jam-realtime" id="jamRealtimeLive">--:--:--</span>
+          <span class="zona-jam-realtime" id="zonaWaktuLive">LOKAL</span>
+        </div>
+      </div>
+
+      <div class="pengumuman" id="bagianInfoToko">
+        <strong>Info Toko·U·Jayaku:</strong> Stok ayam segar & frozen food (nugget, bakso) baru datang pagi ini. Klik <strong>+Cart</strong> atau tombol hijau untuk tanya harga!
+      </div>
+
+      <div class="banner-iklan-wrapper" id="bannerIklanWrapper" aria-label="Banner pengumuman produk baru">
+        <div class="banner-iklan-track" id="trackIklanBesar"></div>
+      </div>
+
+      <div class="panel-pencarian" id="panelPencarian">
+        <div class="judul-panel-cari">
+          <span>🔍 Mode Pencarian Fokus</span>
+          <span id="jumlahHasilCari" style="color:#15803d;">0 hasil</span>
+        </div>
+        <div class="info-kata-kunci">
+          <span id="infoKataKunci">Kata kunci: <strong>-</strong></span>
+          <button type="button" class="btn-selesai-cari" onclick="resetPencarian()">Selesai Cari ✕</button>
+        </div>
+        <div style="font-size:11px; font-weight:700; color:#475569; margin-bottom:6px;">
+          Produk Populer (sering dicari/terjual ≥ 3):
+        </div>
+        <div class="daftar-chip-populer" id="chipPopuler"></div>
+      </div>
+
+      <div id="bagianBestSeller">
+        <div class="judul-section">
+          <h2>🔥 Paling Laris</h2>
+          <span class="pill-neon-emas">BEST SELLER</span>
+        </div>
+        <div class="scroll-bestseller" id="gridBestSeller"></div>
+      </div>
+
+      <div class="judul-section">
+        <h2 id="judulDaftarBarang">📦 Semua Daftar Barang</h2>
+      </div>
+      <div class="baris-filter">
+        <div class="kategori" id="daftarKategori">
+          <button class="aktif" onclick="pilihKategori('Semua', this)">Semua</button>
+          <button onclick="pilihKategori('Sembako & Bumbu', this)">Sembako & Bumbu</button>
+          <button onclick="pilihKategori('Bahan Masak', this)">Bahan Masak</button>
+          <button onclick="pilihKategori('Snack', this)">Snack & Minuman</button>
+        </div>
+        <select id="selectUrut" class="select-urut" aria-label="Urutkan produk" onchange="filterProduk()">
+          <option value="default">Urutan: Standar</option>
+          <option value="terlaris">Terlaris</option>
+          <option value="ready">Tersedia Dulu</option>
+        </select>
+      </div>
+
+      <div class="grid" id="gridProduk"></div>
+
+      <div class="footer-toko">
+        <div>
+          <strong>Toko·U·Jayaku — Tanya Harga & Stok</strong>
+          <span>Chat langsung ke WhatsApp untuk info lengkap & cek lokasi.</span>
+        </div>
+        <a class="btn-wa-kecil" href="https://wa.me/6281374762015?text=Halo%20Toko%C2%B7U%C2%B7Jayaku%2C%20saya%20mau%20tanya%20info%20stok%20dan%20alamat%20toko." target="_blank" rel="noopener noreferrer">Chat WA</a>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" id="btnFloatingCart" class="btn-floating-cart" onclick="bukaModalKeranjang()" aria-label="Buka Cart">🛒 Cart (<span id="badgeCartFloating">0</span>)</button>
+  <button type="button" id="btnNaikAtas" class="btn-naik-atas" onclick="scrollKeAtas()" aria-label="Kembali ke atas">↑</button>
+
+  <script>
+    const namaToko = "Toko·U·Jayaku";
+    const nomorWA = "6281374762015";
+    const gambarCadangan = "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=500&q=80";
+
+    // Logo resmi TOKO-U-JAYAKU tertanam permanen untuk seluruh pembaruan kode berikutnya
+    const logoTokoData = "data:image/jpeg;base64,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";
+
+    const daftarProduk = [
+      {
+        nama: "Nugget Ayam Kemasan 500gr",
+        kategori: "Bahan Masak",
+        status: "Tersedia",
+        kelasStatus: "ready",
+        stokInfo: "Sisa: 14 bungkus",
+        deskripsi: "Nugget ayam renyah simpan beku, cocok untuk lauk praktis.",
+        deskripsiLengkap: "Nugget daging ayam pilihan dengan balutan tepung roti renyah. Praktis tinggal goreng 3–4 menit langsung matang keemasan, pas untuk bekal sekolah, sarapan cepat, atau stok lauk di freezer.",
+        isiKemasan: "500 gram / bungkus",
+        penyimpanan: "Freezer (-18°C)",
+        keunggulan: [
+          "Daging ayam terasa & tidak mudah hancur saat digoreng",
+          "Tersedia beberapa pilihan merek (tanya stok merek via WA)",
+          "Baru masuk pagi ini, tanggal kedaluwarsa masih panjang"
+        ],
+        tags: ["#FrozenFood", "#LaukPraktis"],
+        gambar: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=500&q=80",
+        bestSeller: true,
+        jumlahTerjual: 28,
+        produkBaru: true
+      },
+      {
+        nama: "Indomie Goreng (Satuan / Dus)",
+        kategori: "Sembako & Bumbu",
+        status: "Tersedia",
+        kelasStatus: "ready",
+        stokInfo: "Sisa: 8 dus + eceran",
+        deskripsi: "Tersedia pembelian eceran maupun per dus harga grosir.",
+        deskripsiLengkap: "Mi instan goreng favorit semua kalangan lengkap dengan bumbu khas, minyak bawang, kecap manis, saus cabai, dan bawang goreng renyah. Bisa beli satuan untuk stok harian maupun 1 dus utuh (isi 40 bungkus) lebih hemat.",
+        isiKemasan: "85gr (Eceran / 1 Dus isi 40)",
+        penyimpanan: "Suhu ruang kering",
+        keunggulan: [
+          "Bisa beli satuan eceran atau per dus harga grosir",
+          "Tersedia juga varian rasa lain (Soto, Ayam Bawang, Rendang)",
+          "Stok selalu berputar cepat & baru"
+        ],
+        tags: ["#MieInstan", "#Sembako"],
+        gambar: "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=500&q=80",
+        bestSeller: true,
+        jumlahTerjual: 45,
+        produkBaru: false
+      },
+      {
+        nama: "Bakso Sapi Kenyal (Isi 50)",
+        kategori: "Bahan Masak",
+        status: "Stok Menipis",
+        kelasStatus: "menipis",
+        stokInfo: "Sisa: 3 bungkus lagi",
+        deskripsi: "Bakso sapi asli enak untuk kuah bakso atau campuran tumisan.",
+        deskripsiLengkap: "Bakso daging sapi dengan tekstur padat, kenyal, dan gurih alami. Cocok diolah menjadi bakso kuah hangat, campuran capcay, nasi goreng, mi rebus, maupun dibakar dengan saus pedas manis.",
+        isiKemasan: "1 bungkus isi ±50 butir",
+        penyimpanan: "Freezer / Kulkas beku",
+        keunggulan: [
+          "Tekstur kenyal gurih, tidak mudah lembek saat direbus",
+          "Ukuran pas untuk sekali masak keluarga",
+          "Stok tinggal sedikit, bisa chat WA dulu untuk diamankan"
+        ],
+        tags: ["#Bakso", "#BahanMasak"],
+        gambar: "https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=500&q=80",
+        bestSeller: true,
+        jumlahTerjual: 19,
+        produkBaru: false
+      },
+      {
+        nama: "Bumbu Dapur, Kecap & Saus",
+        kategori: "Sembako & Bumbu",
+        status: "Tersedia",
+        kelasStatus: "ready",
+        stokInfo: "Stok lengkap berbagai ukuran",
+        deskripsi: "Kecap manis, saus sambal, saus tomat, dan aneka bumbu masak harian.",
+        deskripsiLengkap: "Perlengkapan bumbu masak harian lengkap mulai dari kecap manis (sachet, pouch isi ulang, botol), saus sambal & saus tomat, penyedap rasa, garam, gula, hingga bumbu instan siap pakai.",
+        isiKemasan: "Sachet / Pouch / Botol",
+        penyimpanan: "Suhu ruang sejuk",
+        keunggulan: [
+          "Pilihan ukuran lengkap dari kemasan hemat sampai ukuran keluarga",
+          "Merek populer harian tersedia lengkap di rak toko",
+          "Tanya merek & ukuran spesifik langsung via WhatsApp"
+        ],
+        tags: ["#BumbuDapur", "#KecapSaus"],
+        gambar: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=500&q=80",
+        bestSeller: false,
+        jumlahTerjual: 12,
+        produkBaru: false
+      },
+      {
+        nama: "Milo Sachet & Renceng",
+        kategori: "Snack",
+        status: "Tersedia",
+        kelasStatus: "ready",
+        stokInfo: "Sisa: 12 renceng",
+        deskripsi: "Minuman cokelat malt berenergi, bisa beli satuan atau per renceng.",
+        deskripsiLengkap: "Minuman serbuk cokelat dengan ekstrak malt yang nikmat diseduh hangat di pagi hari maupun disajikan dingin dengan es batu. Tersedia pembelian eceran per sachet atau per renceng (isi 10 sachet).",
+        isiKemasan: "22gr / sachet (1 Renceng isi 10)",
+        penyimpanan: "Suhu ruang kering",
+        keunggulan: [
+          "Enak diseduh hangat maupun dingin pakai es",
+          "Bisa beli satuan sachet atau 1 renceng penuh",
+          "Cocok untuk stok minuman anak & keluarga"
+        ],
+        tags: ["#Minuman", "#Milo"],
+        gambar: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=500&q=80",
+        bestSeller: true,
+        jumlahTerjual: 22,
+        produkBaru: false
+      },
+      {
+        nama: "Aneka Kerupuk & Jajanan",
+        kategori: "Snack",
+        status: "Baru Datang",
+        kelasStatus: "segera",
+        stokInfo: "Baru restok sore tadi",
+        deskripsi: "Kerupuk gurih dan berbagai jajanan ringan siap santap.",
+        deskripsiLengkap: "Aneka kerupuk renyah pelengkap makan nasi/bakso serta berbagai jajanan ringan kemasan untuk teman santai di rumah. Baru restok dengan pilihan rasa gurih dan manis.",
+        isiKemasan: "Kemasan bungkus / satuan",
+        penyimpanan: "Suhu ruang tertutup rapat",
+        keunggulan: [
+          "Baru datang & masih renyah",
+          "Banyak pilihan rasa & harga ramah di kantong",
+          "Cocok buat pelengkap lauk makan atau camilan santai"
+        ],
+        tags: ["#Snack", "#Kerupuk"],
+        gambar: "https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=500&q=80",
+        bestSeller: false,
+        jumlahTerjual: 7,
+        produkBaru: true
+      },
+      {
+        nama: "Daging Ayam Potong Segar",
+        kategori: "Bahan Masak",
+        status: "Segera Masuk",
+        kelasStatus: "segera",
+        stokInfo: "Datang besok jam 07.00 pagi",
+        deskripsi: "Bisa pesan dulu lewat WhatsApp agar disisihkan besok pagi.",
+        deskripsiLengkap: "Daging ayam potong segar harian (bukan stok lama). Datang rutin setiap pagi jam 07.00 WIB dalam kondisi bersih dan siap olah untuk digoreng, opor, sup, maupun dibakar.",
+        isiKemasan: "Per ekor / potongan sesuai pesanan",
+        penyimpanan: "Segar harian / Chiller",
+        keunggulan: [
+          "Datang segar setiap pagi jam 07.00 WIB",
+          "Bisa booking/titip pesan via WA malam sebelumnya agar tidak kehabisan",
+          "Bisa request potong sesuai kebutuhan masakan"
+        ],
+        tags: ["#AyamSegar", "#PreOrder"],
+        gambar: "https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=500&q=80",
+        bestSeller: false,
+        jumlahTerjual: 5,
+        produkBaru: true
+      },
+      {
+        nama: "Tahu Putih & Tahu Kuning",
+        kategori: "Bahan Masak",
+        status: "Tersedia",
+        kelasStatus: "ready",
+        stokInfo: "Sisa: 20 bungkus",
+        deskripsi: "Tahu segar harian, lembut dan siap goreng atau masak kuah.",
+        deskripsiLengkap: "Tahu putih lembut dan tahu kuning gurih produksi segar harian. Tidak asam, tekstur padat tapi lembut di dalam, enak digoreng garing, ditumis tauge, atau campuran sayur kuah.",
+        isiKemasan: "1 bungkus isi 5–10 potong",
+        penyimpanan: "Kulkas / rendam air matang",
+        keunggulan: [
+          "Tahu segar harian, tidak berbau asam",
+          "Tersedia pilihan tahu putih maupun tahu kuning",
+          "Lauk hemat & bergizi untuk menu harian"
+        ],
+        tags: ["#TahuSegar", "#LaukHarian"],
+        gambar: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=80",
+        bestSeller: false,
+        jumlahTerjual: 2,
+        produkBaru: false
+      }
+    ];
+
+    const daftarBannerIklan = [
+      {
+        badge: "BARU MASUK",
+        judul: "Frozen Food & Nugget Baru Datang!",
+        deskripsi: "Stok baru masuk hari ini, cocok buat stok lauk di rumah.",
+        cta: "Tanya Harga WA →",
+        gambar: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=800&q=80",
+        targetProduk: "Nugget Ayam Kemasan 500gr"
+      },
+      {
+        badge: "BESOK PAGI",
+        judul: "Daging Ayam Potong Segar Masuk",
+        deskripsi: "Datang besok jam 07.00 pagi. Bisa chat WA dulu buat sisihkan!",
+        cta: "Pesan / Tanya WA →",
+        gambar: "https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=800&q=80",
+        targetProduk: "Daging Ayam Potong Segar"
+      },
+      {
+        badge: "RESTOK BARU",
+        judul: "Kerupuk & Jajanan Baru Restok",
+        deskripsi: "Camilan gurih baru tiba sore tadi, pas buat teman makan.",
+        cta: "Cek & Tanya WA →",
+        gambar: "https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=800&q=80",
+        targetProduk: "Aneka Kerupuk & Jajanan"
+      }
+    ];
+
+    let kategoriAktif = "Semua";
+    let indeksIklanAktif = 0;
+    let intervalIklan = null;
+    let sentuhMulaiX = 0;
+    let sentuhAkhirX = 0;
+    let sedangGeser = false;
+
+    const KUNCI_STORAGE_CART = "tokoujayaku_cart_v2";
+    const KUNCI_STORAGE_PROFIL_CHAT = "tokoujayaku_profil_chat_v2";
+    let keranjangBelanja = muatKeranjangDariStorage();
+
+    function muatKeranjangDariStorage() {
+      try {
+        const raw = localStorage.getItem(KUNCI_STORAGE_CART);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function simpanKeranjangKeStorage() {
+      try {
+        localStorage.setItem(KUNCI_STORAGE_CART, JSON.stringify(keranjangBelanja));
+      } catch (_) {}
+    }
+
+    function muatProfilChatDariStorage() {
+      try {
+        const raw = localStorage.getItem(KUNCI_STORAGE_PROFIL_CHAT);
+        return raw ? JSON.parse(raw) : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function simpanProfilChatKeStorage() {
+      try {
+        const nama = (document.getElementById("inputNamaPembeli")?.value || "").trim();
+        const jenis = document.getElementById("selectJenisPesanan")?.value || "Tanya Harga & Ketersediaan Stok";
+        const catatan = (document.getElementById("inputCatatanPembeli")?.value || "").trim();
+        localStorage.setItem(KUNCI_STORAGE_PROFIL_CHAT, JSON.stringify({ nama, jenis, catatan }));
+      } catch (_) {}
+    }
+
+    function tampilkanToastCart(pesan) {
+      const toast = document.getElementById("toastCartPixel");
+      if (!toast) return;
+      toast.textContent = pesan;
+      toast.classList.add("tampil");
+      clearTimeout(window._timerToastCart);
+      window._timerToastCart = setTimeout(() => {
+        toast.classList.remove("tampil");
+      }, 1700);
+    }
+
+    function hitungTotalQtyKeranjang() {
+      return keranjangBelanja.reduce((acc, item) => acc + (Number(item.qty) || 0), 0);
+    }
+
+    function perbaruiBadgeKeranjang() {
+      const totalQty = hitungTotalQtyKeranjang();
+      const totalVarian = keranjangBelanja.length;
+
+      const badgeHeader = document.getElementById("badgeCartHeader");
+      if (badgeHeader) {
+        badgeHeader.textContent = String(totalQty);
+        badgeHeader.classList.toggle("kosong-badge", totalQty === 0);
+      }
+
+      const badgeFloating = document.getElementById("badgeCartFloating");
+      if (badgeFloating) {
+        badgeFloating.textContent = String(totalQty);
+      }
+
+      const btnFloating = document.getElementById("btnFloatingCart");
+      if (btnFloating) {
+        btnFloating.classList.toggle("muncul", totalQty > 0);
+      }
+
+      const badgeMenu = document.getElementById("badgeCartMenu");
+      if (badgeMenu) {
+        badgeMenu.textContent = `${totalQty} QTY`;
+      }
+
+      const jmlVarianEl = document.getElementById("jumlahVarianCart");
+      if (jmlVarianEl) {
+        jmlVarianEl.textContent = String(totalVarian);
+      }
+    }
+
+    function animasiMasukCart(tombolAsal) {
+      if (!tombolAsal) return;
+
+      tombolAsal.classList.remove("pixel-btn-klik");
+      void tombolAsal.offsetWidth;
+      tombolAsal.classList.add("pixel-btn-klik");
+      setTimeout(() => tombolAsal.classList.remove("pixel-btn-klik"), 220);
+
+      const btnFloating = document.getElementById("btnFloatingCart");
+      const btnHeader = document.getElementById("btnHeaderCart");
+      const targetCart =
+        btnFloating && btnFloating.classList.contains("muncul")
+          ? btnFloating
+          : btnHeader;
+
+      if (!targetCart) return;
+
+      const rectAsal = tombolAsal.getBoundingClientRect();
+      const rectTarget = targetCart.getBoundingClientRect();
+
+      const flyEl = document.createElement("div");
+      flyEl.className = "item-terbang-cart";
+      flyEl.textContent = "+1";
+      const startX = rectAsal.left + rectAsal.width / 2 - 14;
+      const startY = rectAsal.top + rectAsal.height / 2 - 11;
+      flyEl.style.left = `${startX}px`;
+      flyEl.style.top = `${startY}px`;
+      document.body.appendChild(flyEl);
+
+      const deltaX = rectTarget.left + rectTarget.width / 2 - (rectAsal.left + rectAsal.width / 2);
+      const deltaY = rectTarget.top + rectTarget.height / 2 - (rectAsal.top + rectAsal.height / 2);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          flyEl.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(0.45)`;
+          flyEl.style.opacity = "0.18";
+        });
+      });
+
+      setTimeout(() => {
+        flyEl.remove();
+        targetCart.classList.remove("cart-terima-animasi");
+        void targetCart.offsetWidth;
+        targetCart.classList.add("cart-terima-animasi");
+        setTimeout(() => targetCart.classList.remove("cart-terima-animasi"), 420);
+      }, 1780);
+    }
+
+    function tambahKeKeranjang(namaProduk, tambahQty = 1, tombolAsal = null) {
+      const produk = daftarProduk.find((p) => p.nama === namaProduk);
+      if (!produk) return;
+
+      if (tombolAsal) {
+        animasiMasukCart(tombolAsal);
+      }
+
+      const idx = keranjangBelanja.findIndex((item) => item.nama === produk.nama);
+      if (idx >= 0) {
+        keranjangBelanja[idx].qty = (Number(keranjangBelanja[idx].qty) || 1) + tambahQty;
+      } else {
+        keranjangBelanja.push({
+          nama: produk.nama,
+          kategori: produk.kategori,
+          status: produk.status,
+          isiKemasan: produk.isiKemasan || "",
+          qty: tambahQty
+        });
+      }
+
+      simpanKeranjangKeStorage();
+
+      setTimeout(() => {
+        perbaruiBadgeKeranjang();
+        tampilkanToastCart(`+ ${produk.nama.split("(")[0].trim()} masuk Cart`);
+      }, 1550);
+
+      const modalCart = document.getElementById("overlayKeranjang");
+      if (modalCart && modalCart.classList.contains("tampil")) {
+        renderDaftarKeranjang();
+        renderPratinjauChatPembeli();
+      }
+    }
+
+    function ubahQtyKeranjang(namaProduk, delta) {
+      const idx = keranjangBelanja.findIndex((item) => item.nama === namaProduk);
+      if (idx < 0) return;
+
+      const qtyBaru = (Number(keranjangBelanja[idx].qty) || 1) + delta;
+      if (qtyBaru <= 0) {
+        keranjangBelanja.splice(idx, 1);
+      } else {
+        keranjangBelanja[idx].qty = qtyBaru;
+      }
+
+      simpanKeranjangKeStorage();
+      perbaruiBadgeKeranjang();
+      renderDaftarKeranjang();
+      renderPratinjauChatPembeli();
+    }
+
+    function hapusItemKeranjang(namaProduk) {
+      keranjangBelanja = keranjangBelanja.filter((item) => item.nama !== namaProduk);
+      simpanKeranjangKeStorage();
+      perbaruiBadgeKeranjang();
+      renderDaftarKeranjang();
+      renderPratinjauChatPembeli();
+    }
+
+    function kosongkanKeranjang() {
+      if (keranjangBelanja.length === 0) return;
+      keranjangBelanja = [];
+      simpanKeranjangKeStorage();
+      perbaruiBadgeKeranjang();
+      renderDaftarKeranjang();
+      renderPratinjauChatPembeli();
+      tampilkanToastCart("Cart dikosongkan");
+    }
+
+    function susunPesanChatPembeliTerstruktur() {
+      const namaPembeli = (document.getElementById("inputNamaPembeli")?.value || "").trim() || "-";
+      const jenisPesanan = document.getElementById("selectJenisPesanan")?.value || "Tanya Harga & Ketersediaan Stok";
+      const catatanPembeli = (document.getElementById("inputCatatanPembeli")?.value || "").trim() || "-";
+
+      const barisBarang = keranjangBelanja.length > 0
+        ? keranjangBelanja.map((item, i) => {
+            const ketKemasan = item.isiKemasan ? ` (${item.isiKemasan})` : "";
+            return `${i + 1}. *${item.nama}*${ketKemasan} — x${item.qty} [${item.status}]`;
+          }).join("\n")
+        : "- (Belum ada barang dipilih di Cart)";
+
+      const totalQty = hitungTotalQtyKeranjang();
+
+      return [
+        `Halo *${namaToko}*, saya mau kirim format pesanan/pertanyaan:`,
+        ``,
+        `*Data Pembeli*`,
+        `• Nama: ${namaPembeli}`,
+        `• Keperluan: ${jenisPesanan}`,
+        ``,
+        `*Daftar Barang (${keranjangBelanja.length} jenis / ${totalQty} qty)*`,
+        barisBarang,
+        ``,
+        `*Catatan*`,
+        `${catatanPembeli}`
+      ].join("\n");
+    }
+
+    function renderDaftarKeranjang() {
+      const wadah = document.getElementById("wadahDaftarCart");
+      if (!wadah) return;
+
+      if (keranjangBelanja.length === 0) {
+        wadah.innerHTML = `<div class="cart-kosong-box">Cart masih kosong.<br>Tekan tombol <strong>+Cart</strong> pada kartu barang untuk menyusun daftar belanja.</div>`;
+        return;
+      }
+
+      wadah.innerHTML = keranjangBelanja.map((item) => {
+        const namaAman = item.nama.replace(/'/g, "\\'");
+        return `
+          <div class="item-cart-card">
+            <div class="item-cart-info">
+              <div class="item-cart-nama">${item.nama}</div>
+              <div class="item-cart-meta">${item.status}${item.isiKemasan ? ` • ${item.isiKemasan}` : ""}</div>
+            </div>
+            <div class="kontrol-qty-cart">
+              <button type="button" class="btn-qty-pixel" onclick="ubahQtyKeranjang('${namaAman}', -1)" aria-label="Kurangi jumlah">−</button>
+              <span class="nilai-qty-cart">${item.qty}</span>
+              <button type="button" class="btn-qty-pixel" onclick="ubahQtyKeranjang('${namaAman}', 1)" aria-label="Tambah jumlah">+</button>
+              <button type="button" class="btn-hapus-item-cart" onclick="hapusItemKeranjang('${namaAman}')" aria-label="Hapus item">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPratinjauChatPembeli() {
+      simpanProfilChatKeStorage();
+      sinkronkanBadgeAkun();
+      perbaruiSapaanDanJamRealtime();
+      const teksPesan = susunPesanChatPembeliTerstruktur();
+      const previewEl = document.getElementById("pratinjauChatPembeli");
+      const linkWaEl = document.getElementById("linkKirimWaCart");
+      const statusEl = document.getElementById("statusSiapKirimCart");
+
+      if (previewEl) {
+        previewEl.textContent = teksPesan;
+      }
+
+      if (linkWaEl) {
+        linkWaEl.href = `https://wa.me/${nomorWA}?text=${encodeURIComponent(teksPesan)}`;
+      }
+
+      if (statusEl) {
+        statusEl.textContent = keranjangBelanja.length > 0 ? `${hitungTotalQtyKeranjang()} barang` : "Pilih barang dulu";
+      }
+    }
+
+    function validasiKirimWaCart(event) {
+      if (keranjangBelanja.length === 0) {
+        if (event) event.preventDefault();
+        tampilkanToastCart("Tambahkan minimal 1 barang ke Cart dulu");
+        return false;
+      }
+      return true;
+    }
+
+    function salinFormatChatPembeli() {
+      if (keranjangBelanja.length === 0) {
+        tampilkanToastCart("Cart masih kosong");
+        return;
+      }
+      const teks = susunPesanChatPembeliTerstruktur();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(teks).then(() => {
+          tampilkanToastCart("Format chat berhasil disalin");
+        }).catch(() => {
+          tampilkanToastCart("Salin teks dari kotak pratinjau ya");
+        });
+      } else {
+        tampilkanToastCart("Salin teks dari kotak pratinjau ya");
+      }
+    }
+
+    function bukaModalKeranjang() {
+      const profil = muatProfilChatDariStorage();
+      const inputNama = document.getElementById("inputNamaPembeli");
+      const selectJenis = document.getElementById("selectJenisPesanan");
+      const inputCatatan = document.getElementById("inputCatatanPembeli");
+
+      if (inputNama && typeof profil.nama === "string") inputNama.value = profil.nama;
+      if (selectJenis && typeof profil.jenis === "string" && profil.jenis) selectJenis.value = profil.jenis;
+      if (inputCatatan && typeof profil.catatan === "string") inputCatatan.value = profil.catatan;
+
+      perbaruiBadgeKeranjang();
+      renderDaftarKeranjang();
+      renderPratinjauChatPembeli();
+
+      const overlay = document.getElementById("overlayKeranjang");
+      if (overlay) {
+        overlay.classList.add("tampil");
+      }
+    }
+
+    function tutupModalKeranjang() {
+      const overlay = document.getElementById("overlayKeranjang");
+      if (overlay) {
+        overlay.classList.remove("tampil");
+      }
+    }
+
+    function tutupKeranjangJikaLuar(event) {
+      if (event.target && event.target.id === "overlayKeranjang") {
+        tutupModalKeranjang();
+      }
+    }
+
+    function bukaCartDariMenu() {
+      tutupMainMenu();
+      setTimeout(() => {
+        bukaModalKeranjang();
+      }, 110);
+    }
+
+    function bukaMainMenu() {
+      const overlay = document.getElementById("overlayMainMenu");
+      if (overlay) {
+        overlay.classList.add("tampil");
+      }
+    }
+
+    function tutupMainMenu() {
+      const overlay = document.getElementById("overlayMainMenu");
+      if (overlay) {
+        overlay.classList.remove("tampil");
+      }
+    }
+
+    function tutupMainMenuJikaLuar(event) {
+      if (event.target && event.target.id === "overlayMainMenu") {
+        tutupMainMenu();
+      }
+    }
+
+    function loncatKeBagian(idTarget) {
+      tutupMainMenu();
+      const inputCari = document.getElementById("inputCari");
+      if (inputCari && inputCari.value.trim().length > 0) {
+        resetPencarian();
+      }
+      setTimeout(() => {
+        const el = document.getElementById(idTarget);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 90);
+    }
+
+    function loncatKeKategoriDariMenu(namaKategori) {
+      tutupMainMenu();
+      const tombolKategori = Array.from(document.querySelectorAll("#daftarKategori button")).find(
+        (btn) => btn.textContent.trim() === (namaKategori === "Snack" ? "Snack & Minuman" : namaKategori) ||
+               btn.getAttribute("onclick")?.includes(`'${namaKategori}'`)
+      );
+      if (tombolKategori) {
+        pilihKategori(namaKategori, tombolKategori);
+      } else {
+        kategoriAktif = namaKategori;
+        filterProduk();
+      }
+      setTimeout(() => {
+        const target = document.getElementById("judulDaftarBarang");
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 90);
+    }
+
+    function fokusCariDariMenu() {
+      tutupMainMenu();
+      const inputCari = document.getElementById("inputCari");
+      if (inputCari) {
+        inputCari.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => inputCari.focus(), 180);
+      }
+    }
+
+    function pasangLogoBrand() {
+      const elemenLogo = [
+        document.getElementById("imgLogoPreloader"),
+        document.getElementById("imgLogoHeader")
+      ];
+      elemenLogo.forEach((img) => {
+        if (!img) return;
+        img.onerror = function () {
+          this.onerror = null;
+          this.src = gambarCadangan;
+        };
+        img.src = logoTokoData || gambarCadangan;
+      });
+    }
+
+    function animasiSentuhBrand() {
+      const brand = document.getElementById("brandKiri");
+      if (!brand) return;
+      brand.classList.remove("efek-jelly");
+      void brand.offsetWidth;
+      brand.classList.add("efek-jelly");
+    }
+
+    function formatTerjual(jumlah) {
+      const aman = Math.max(0, Number(jumlah) || 0);
+      return `${aman} terjual`;
+    }
+
+    function tutupPreloader() {
+      const preloader = document.getElementById("preloader");
+      if (preloader) {
+        preloader.classList.add("selesai");
+      }
+    }
+
+    function pasangFallbackGambar(img) {
+      img.onerror = null;
+      img.src = gambarCadangan;
+    }
+
+    function bukaChatProduk(namaProduk) {
+      const pesanWA = encodeURIComponent(`Halo ${namaToko}, saya lihat di katalog web. Mau tanya harga untuk *${namaProduk}*.`);
+      window.open(`https://wa.me/${nomorWA}?text=${pesanWA}`, "_blank", "noopener,noreferrer");
+    }
+
+    function perbaruiPosisiIklan(pakaiAnimasi = true) {
+      const track = document.getElementById("trackIklanBesar");
+      if (!track) return;
+
+      track.classList.toggle("tanpa-transisi", !pakaiAnimasi);
+      track.style.transform = `translateX(-${indeksIklanAktif * 100}%)`;
+
+      const semuaTitik = document.querySelectorAll(".titik-slide");
+      semuaTitik.forEach((titik, idx) => {
+        titik.classList.toggle("aktif", idx === indeksIklanAktif);
+      });
+    }
+
+    function geserIklanKeKanan() {
+      const total = daftarBannerIklan.length;
+      if (total <= 1) return;
+      indeksIklanAktif = (indeksIklanAktif + 1) % total;
+      perbaruiPosisiIklan(true);
+    }
+
+    function geserIklanKeKiri() {
+      const total = daftarBannerIklan.length;
+      if (total <= 1) return;
+      indeksIklanAktif = (indeksIklanAktif - 1 + total) % total;
+      perbaruiPosisiIklan(true);
+    }
+
+    function mulaiAutoSlideIklan() {
+      if (intervalIklan) {
+        clearInterval(intervalIklan);
+      }
+      intervalIklan = setInterval(geserIklanKeKanan, 3000);
+    }
+
+    function tampilkanBannerIklanBesar() {
+      const track = document.getElementById("trackIklanBesar");
+      const wrapper = document.getElementById("bannerIklanWrapper");
+      if (!track || !wrapper) return;
+
+      const titikHtml = daftarBannerIklan.map((_, i) => {
+        return `<button type="button" class="titik-slide ${i === 0 ? "aktif" : ""}" onclick="event.stopPropagation(); indeksIklanAktif=${i}; perbaruiPosisiIklan(true); mulaiAutoSlideIklan();" aria-label="Slide ${i + 1}"></button>`;
+      }).join("");
+
+      track.innerHTML = daftarBannerIklan.map((iklan) => {
+        return `
+          <div class="slide-iklan" onclick="klikBannerIklan('${iklan.targetProduk.replace(/'/g, "\\'")}')">
+            <img src="${iklan.gambar}" alt="${iklan.judul}" onerror="pasangFallbackGambar(this)">
+            <div class="overlay-iklan">
+              <div class="top-iklan">
+                <span class="badge-iklan">📢 ${iklan.badge}</span>
+                <span class="petunjuk-swipe">← Geser / Klik →</span>
+              </div>
+              <div class="konten-iklan">
+                <h3>${iklan.judul}</h3>
+                <p>${iklan.deskripsi}</p>
+              </div>
+              <div class="footer-iklan">
+                <span class="cta-iklan-pill">${iklan.cta}</span>
+                <div class="indikator-slide">${titikHtml}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      wrapper.addEventListener("touchstart", (e) => {
+        if (!e.touches || e.touches.length === 0) return;
+        sentuhMulaiX = e.touches[0].clientX;
+        sentuhAkhirX = sentuhMulaiX;
+        sedangGeser = false;
+        if (intervalIklan) clearInterval(intervalIklan);
+      }, { passive: true });
+
+      wrapper.addEventListener("touchmove", (e) => {
+        if (!e.touches || e.touches.length === 0) return;
+        sentuhAkhirX = e.touches[0].clientX;
+        if (Math.abs(sentuhAkhirX - sentuhMulaiX) > 10) {
+          sedangGeser = true;
+        }
+      }, { passive: true });
+
+      wrapper.addEventListener("touchend", () => {
+        const selisih = sentuhAkhirX - sentuhMulaiX;
+        if (Math.abs(selisih) > 35) {
+          if (selisih < 0) {
+            geserIklanKeKanan();
+          } else {
+            geserIklanKeKiri();
+          }
+        }
+        mulaiAutoSlideIklan();
+        setTimeout(() => {
+          sedangGeser = false;
+        }, 60);
+      });
+
+      perbaruiPosisiIklan(false);
+      mulaiAutoSlideIklan();
+    }
+
+    function klikBannerIklan(targetProduk) {
+      if (sedangGeser) return;
+      bukaChatProduk(targetProduk);
+    }
+
+    function munculkanPartikelPixel(x, y) {
+      const warnaPixel = ["#4ade80", "#facc15", "#22c55e", "#ffffff", "#f59e0b"];
+      const arah = [
+        [-22, -20],
+        [22, -20],
+        [-24, 16],
+        [24, 16],
+        [0, -28],
+        [0, 24]
+      ];
+      arah.forEach(([dx, dy], idx) => {
+        const dot = document.createElement("span");
+        dot.className = "partikel-pixel";
+        dot.style.left = `${x - 3}px`;
+        dot.style.top = `${y - 3}px`;
+        dot.style.backgroundColor = warnaPixel[idx % warnaPixel.length];
+        dot.style.setProperty("--dx", `${dx}px`);
+        dot.style.setProperty("--dy", `${dy}px`);
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 440);
+      });
+    }
+
+    function klikKartuProduk(event, elemenKartu, namaProduk) {
+      if (elemenKartu) {
+        elemenKartu.classList.remove("pixel-klik");
+        void elemenKartu.offsetWidth;
+        elemenKartu.classList.add("pixel-klik");
+      }
+
+      if (event && typeof event.clientX === "number" && event.clientX > 0) {
+        munculkanPartikelPixel(event.clientX, event.clientY);
+      }
+
+      setTimeout(() => {
+        bukaModalDetailProduk(namaProduk);
+      }, 150);
+    }
+
+    function bukaModalDetailProduk(namaProduk) {
+      const produk = daftarProduk.find((p) => p.nama === namaProduk);
+      if (!produk) return;
+
+      const overlay = document.getElementById("overlayDetailProduk");
+      const img = document.getElementById("imgDetailProduk");
+      const statusEl = document.getElementById("statusDetailProduk");
+      const katEl = document.getElementById("katDetailProduk");
+      const judulEl = document.getElementById("judulDetailProduk");
+      const deskEl = document.getElementById("deskLengkapProduk");
+      const isiEl = document.getElementById("spekIsiProduk");
+      const simpanEl = document.getElementById("spekSimpanProduk");
+      const stokEl = document.getElementById("spekStokProduk");
+      const terjualEl = document.getElementById("spekTerjualProduk");
+      const listEl = document.getElementById("listKeunggulanProduk");
+      const tagsEl = document.getElementById("tagsDetailProduk");
+      const linkWaEl = document.getElementById("linkWaDetailProduk");
+      const btnDetailCart = document.getElementById("btnTambahCartDetail");
+
+      if (img) img.src = produk.gambar;
+      if (statusEl) {
+        statusEl.textContent = produk.status;
+        statusEl.className = `status-detail-pill ${produk.kelasStatus}`;
+      }
+      if (katEl) katEl.textContent = `KATEGORI: ${produk.kategori.toUpperCase()}`;
+      if (judulEl) judulEl.textContent = produk.nama;
+      if (deskEl) deskEl.textContent = produk.deskripsiLengkap || produk.deskripsi;
+      if (isiEl) isiEl.textContent = produk.isiKemasan || "-";
+      if (simpanEl) simpanEl.textContent = produk.penyimpanan || "-";
+      if (stokEl) stokEl.textContent = produk.stokInfo || "-";
+      if (terjualEl) terjualEl.textContent = formatTerjual(produk.jumlahTerjual);
+
+      if (listEl) {
+        const poin = Array.isArray(produk.keunggulan) ? produk.keunggulan : [];
+        listEl.innerHTML = poin
+          .map((teks) => `<li><span class="kotak-pixel-bit">■</span><span>${teks}</span></li>`)
+          .join("");
+      }
+
+      if (tagsEl) {
+        tagsEl.innerHTML = produk.tags.map((t) => `<span class="tag">${t}</span>`).join("");
+      }
+
+      if (linkWaEl) {
+        const pesanWA = encodeURIComponent(
+          `Halo ${namaToko}, saya sudah lihat detail *${produk.nama}* (${produk.status}) di katalog web. Boleh tanya harganya?`
+        );
+        linkWaEl.href = `https://wa.me/${nomorWA}?text=${pesanWA}`;
+      }
+
+      if (btnDetailCart) {
+        btnDetailCart.onclick = function() {
+          tambahKeKeranjang(produk.nama, 1, this);
+        };
+      }
+
+      if (overlay) {
+        overlay.classList.add("tampil");
+      }
+    }
+
+    function tutupModalDetailProduk() {
+      const overlay = document.getElementById("overlayDetailProduk");
+      if (overlay) {
+        overlay.classList.remove("tampil");
+      }
+    }
+
+    function tutupModalDetailJikaLuar(event) {
+      if (event.target && event.target.id === "overlayDetailProduk") {
+        tutupModalDetailProduk();
+      }
+    }
+
+    function tampilkanChipPopuler() {
+      const wadahChip = document.getElementById("chipPopuler");
+      if (!wadahChip) return;
+
+      const produkPopuler = daftarProduk
+        .filter((item) => item.jumlahTerjual >= 3)
+        .sort((a, b) => b.jumlahTerjual - a.jumlahTerjual)
+        .slice(0, 5);
+
+      wadahChip.innerHTML = "";
+      produkPopuler.forEach((item) => {
+        const labelSingkat = item.nama.split("(")[0].trim();
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-populer";
+        btn.textContent = `${labelSingkat} (${item.jumlahTerjual}x)`;
+        btn.onclick = () => {
+          const inputCari = document.getElementById("inputCari");
+          if (inputCari) {
+            inputCari.value = labelSingkat;
+            saatKetikCari();
+          }
+        };
+        wadahChip.appendChild(btn);
+      });
+    }
+
+    const cacheGambarSiap = new Set();
+
+    function prewarmGambarProduk() {
+      const semuaUrl = new Set([
+        ...daftarProduk.map((p) => p.gambar),
+        ...daftarBannerIklan.map((b) => b.gambar),
+        ...daftarPopupAnnouncement.map((a) => a.gambar)
+      ]);
+      semuaUrl.forEach((url) => {
+        if (!url || cacheGambarSiap.has(url)) return;
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => cacheGambarSiap.add(url);
+        img.src = url;
+      });
+    }
+
+    function tampilkanBestSeller() {
+      const containerBS = document.getElementById("gridBestSeller");
+      if (!containerBS) return;
+
+      const produkLaris = daftarProduk.filter((item) => item.bestSeller);
+      const frag = document.createDocumentFragment();
+      const pembungkus = document.createElement("div");
+
+      pembungkus.innerHTML = produkLaris.map((item) => {
+        const pesanWA = encodeURIComponent(`Halo ${namaToko}, saya mau tanya harga barang Best Seller *${item.nama}* (${item.status}).`);
+        const linkWA = `https://wa.me/${nomorWA}?text=${pesanWA}`;
+        const namaAman = item.nama.replace(/'/g, "\\'");
+        const modeMuat = cacheGambarSiap.has(item.gambar) ? "eager" : "eager";
+
+        return `
+          <div class="kartu-bs" onclick="klikKartuProduk(event, this, '${namaAman}')">
+            <div>
+              <img class="foto-bs" src="${item.gambar}" alt="${item.nama}" loading="${modeMuat}" decoding="async" onerror="pasangFallbackGambar(this)">
+              <div class="isi-bs">
+                <span class="label-bs">★ TERLARIS</span>
+                <div class="nama-bs">${item.nama}</div>
+                <div class="terjual-bs">✓ ${formatTerjual(item.jumlahTerjual)}</div>
+                <div class="hint-detail-produk">▸ Ketuk lihat detail</div>
+              </div>
+            </div>
+            <div style="padding: 0 8px 8px;" class="aksi-kartu-ganda" onclick="event.stopPropagation()">
+              <a class="btn-wa" style="padding: 6px 4px; font-size: 10.5px;" href="${linkWA}" target="_blank" rel="noopener noreferrer">Tanya</a>
+              <button type="button" class="btn-tambah-cart kompak" onclick="tambahKeKeranjang('${namaAman}', 1, this)">+Cart</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      while (pembungkus.firstElementChild) {
+        frag.appendChild(pembungkus.firstElementChild);
+      }
+      containerBS.replaceChildren(frag);
+    }
+
+    function tampilkanProduk(data) {
+      const grid = document.getElementById("gridProduk");
+      if (!grid) return;
+
+      if (data.length === 0) {
+        grid.innerHTML = `<div class="kosong">Barang tidak ditemukan. Coba kata kunci lain atau chat WA langsung ya!</div>`;
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      const pembungkus = document.createElement("div");
+
+      pembungkus.innerHTML = data.map((item) => {
+        const pesanWA = encodeURIComponent(`Halo ${namaToko}, saya lihat di katalog web. Mau tanya harga & stok untuk *${item.nama}* (${item.status}).`);
+        const linkWA = `https://wa.me/${nomorWA}?text=${pesanWA}`;
+        const htmlTags = item.tags.map((t) => `<span class="tag">${t}</span>`).join("");
+        const pitaBS = item.bestSeller ? `<span class="pita-bs">★ LARIS</span>` : "";
+        const namaAman = item.nama.replace(/'/g, "\\'");
+
+        return `
+          <div class="kartu" onclick="klikKartuProduk(event, this, '${namaAman}')">
+            <div class="bungkus-foto">
+              ${pitaBS}
+              <img class="foto-produk" src="${item.gambar}" alt="${item.nama}" loading="eager" decoding="async" onerror="pasangFallbackGambar(this)">
+            </div>
+            <div class="isi-kartu">
+              <div class="kartu-atas">
+                <span class="status ${item.kelasStatus}">${item.status}</span>
+                <div class="nama">${item.nama}</div>
+                <div class="desk">${item.deskripsi}</div>
+                <div class="info-stok">${item.stokInfo}</div>
+                <div class="hint-detail-produk">▸ Ketuk untuk detail lengkap</div>
+                <div class="tags">${htmlTags}</div>
+              </div>
+              <div class="kartu-bawah">
+                <div class="status-terjual">
+                  <span>Terjual</span>
+                  <span class="angka-terjual">${formatTerjual(item.jumlahTerjual)}</span>
+                </div>
+                <div class="aksi-kartu-ganda" onclick="event.stopPropagation()">
+                  <a class="btn-wa" href="${linkWA}" target="_blank" rel="noopener noreferrer">Tanya WA</a>
+                  <button type="button" class="btn-tambah-cart" onclick="tambahKeKeranjang('${namaAman}', 1, this)">+Cart</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      while (pembungkus.firstElementChild) {
+        frag.appendChild(pembungkus.firstElementChild);
+      }
+      grid.replaceChildren(frag);
+    }
+
+    function pilihKategori(kat, tombol) {
+      kategoriAktif = kat;
+      document.querySelectorAll("#daftarKategori button").forEach((btn) => btn.classList.remove("aktif"));
+      if (tombol) tombol.classList.add("aktif");
+      filterProduk();
+    }
+
+    function saatKetikCari() {
+      const inputCari = document.getElementById("inputCari");
+      const bingkaiUtama = document.getElementById("bingkaiUtama");
+      const bagianInfoToko = document.getElementById("bagianInfoToko");
+      const bannerIklan = document.getElementById("bannerIklanWrapper");
+      const bagianBS = document.getElementById("bagianBestSeller");
+      const panelCari = document.getElementById("panelPencarian");
+      const btnHapus = document.getElementById("btnHapusCari");
+      const infoKata = document.getElementById("infoKataKunci");
+      const judulDaftar = document.getElementById("judulDaftarBarang");
+
+      const mentah = inputCari ? inputCari.value : "";
+      const sedangCari = mentah.trim().length > 0;
+
+      if (bingkaiUtama) bingkaiUtama.classList.toggle("mode-cari-aktif", sedangCari);
+      if (btnHapus) btnHapus.classList.toggle("tampil", sedangCari);
+      if (bagianInfoToko) bagianInfoToko.classList.toggle("sembunyi-mode-cari", sedangCari);
+      if (bannerIklan) bannerIklan.classList.toggle("sembunyi-mode-cari", sedangCari);
+      if (bagianBS) bagianBS.classList.toggle("sembunyi-mode-cari", sedangCari);
+      if (panelCari) panelCari.classList.toggle("aktif", sedangCari);
+
+      if (judulDaftar) {
+        judulDaftar.textContent = sedangCari ? "🔎 Hasil Pencarian Barang" : "📦 Semua Daftar Barang";
+      }
+
+      if (infoKata) {
+        infoKata.innerHTML = sedangCari
+          ? `Kata kunci: <strong>"${mentah.trim()}"</strong>`
+          : `Kata kunci: <strong>-</strong>`;
+      }
+
+      filterProduk();
+    }
+
+    function resetPencarian() {
+      const inputCari = document.getElementById("inputCari");
+      if (inputCari) inputCari.value = "";
+      saatKetikCari();
+    }
+
+    function filterProduk() {
+      const inputCari = document.getElementById("inputCari");
+      const selectUrut = document.getElementById("selectUrut");
+      const jumlahHasil = document.getElementById("jumlahHasilCari");
+      const kataKunci = inputCari ? inputCari.value.trim().toLowerCase() : "";
+      const modeUrut = selectUrut ? selectUrut.value : "default";
+
+      let hasil = daftarProduk.filter((item) => {
+        const cocokKategori = (kategoriAktif === "Semua") || (item.kategori === kategoriAktif);
+        const cocokKata = kataKunci === "" ||
+                          item.nama.toLowerCase().includes(kataKunci) ||
+                          item.deskripsi.toLowerCase().includes(kataKunci) ||
+                          item.kategori.toLowerCase().includes(kataKunci) ||
+                          item.tags.some((t) => t.toLowerCase().includes(kataKunci));
+        return cocokKategori && cocokKata;
+      });
+
+      if (modeUrut === "terlaris") {
+        hasil = [...hasil].sort((a, b) => b.jumlahTerjual - a.jumlahTerjual);
+      } else if (modeUrut === "ready") {
+        hasil = [...hasil].sort((a, b) => {
+          const skorA = a.kelasStatus === "ready" ? 0 : (a.kelasStatus === "menipis" ? 1 : 2);
+          const skorB = b.kelasStatus === "ready" ? 0 : (b.kelasStatus === "menipis" ? 1 : 2);
+          return skorA - skorB;
+        });
+      }
+
+      if (jumlahHasil) jumlahHasil.textContent = `${hasil.length} hasil`;
+      tampilkanProduk(hasil);
+    }
+
+    function scrollKeAtas() {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    window.addEventListener("scroll", () => {
+      const btnNaik = document.getElementById("btnNaikAtas");
+      if (!btnNaik) return;
+      btnNaik.classList.toggle("muncul", window.scrollY > 280);
+    }, { passive: true });
+
+    const daftarPopupAnnouncement = [
+      {
+        id: "popup_frozen_nugget_des26",
+        badge: "INFO STOK TERBARU",
+        judul: "Frozen Food, Nugget & Bakso Baru Masuk!",
+        deskripsi: "Stok lauk praktis & camilan harian baru datang di Toko·U·Jayaku. Cek stoknya atau langsung chat WA buat tanya harga ya.",
+        gambar: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=800&q=80",
+        pesanWa: "Halo Toko·U·Jayaku, saya mau tanya info stok & harga produk frozen food/nugget yang baru masuk."
+      },
+      {
+        id: "popup_ayam_segar_pagi_des26",
+        badge: "RESTOK HARIAN",
+        judul: "Daging Ayam Potong & Tahu Segar",
+        deskripsi: "Tersedia untuk kebutuhan masak harian di rumah. Bisa tanya ketersediaan dulu lewat WhatsApp.",
+        gambar: "https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=800&q=80",
+        pesanWa: "Halo Toko·U·Jayaku, saya mau tanya stok daging ayam potong & bahan masak segar."
+      }
+    ];
+
+    const DURASI_SATU_JAM_MS = 60 * 60 * 1000;
+    const KUNCI_KUNJUNGAN_SESI = "tokoujayaku_kunjungan_masuk_aktif";
+    let popupAktifSaatIni = null;
+
+    function bacaDataMutePopup() {
+      try {
+        const raw = localStorage.getItem("tokoujayaku_popup_mute_1jam");
+        return raw ? JSON.parse(raw) : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function simpanMutePopupSatuJam(idPopup) {
+      if (!idPopup) return;
+      try {
+        const data = bacaDataMutePopup();
+        data[idPopup] = Date.now() + DURASI_SATU_JAM_MS;
+        localStorage.setItem("tokoujayaku_popup_mute_1jam", JSON.stringify(data));
+      } catch (_) {}
+    }
+
+    function apakahPopupSedangDimute(idPopup) {
+      const data = bacaDataMutePopup();
+      const batasWaktu = Number(data[idPopup] || 0);
+      return batasWaktu > Date.now();
+    }
+
+    function cekApakahIniRefreshHalaman() {
+      try {
+        const navEntries = performance.getEntriesByType && performance.getEntriesByType("navigation");
+        if (navEntries && navEntries.length > 0 && navEntries[0].type === "reload") {
+          return true;
+        }
+      } catch (_) {}
+      return sessionStorage.getItem(KUNCI_KUNJUNGAN_SESI) === "1";
+    }
+
+    function pilihPopupYangBolehMuncul() {
+      const tersedia = daftarPopupAnnouncement.filter((p) => !apakahPopupSedangDimute(p.id));
+      if (tersedia.length === 0) return daftarPopupAnnouncement[0] || null;
+
+      let urutanIdx = 0;
+      try {
+        urutanIdx = parseInt(localStorage.getItem("tokoujayaku_popup_rotasi_idx") || "0", 10) || 0;
+        localStorage.setItem("tokoujayaku_popup_rotasi_idx", String((urutanIdx + 1) % daftarPopupAnnouncement.length));
+      } catch (_) {}
+
+      return tersedia[urutanIdx % tersedia.length];
+    }
+
+    function tampilkanPopupMasukWebsiteJikaPerlu(paksaTampil = false) {
+      const adalahRefresh = cekApakahIniRefreshHalaman();
+      try {
+        sessionStorage.setItem(KUNCI_KUNJUNGAN_SESI, "1");
+      } catch (_) {}
+
+      if (!paksaTampil && adalahRefresh) return;
+
+      const target = pilihPopupYangBolehMuncul();
+      if (!target) return;
+
+      popupAktifSaatIni = target;
+      const overlay = document.getElementById("overlayPopupAnn");
+      const img = document.getElementById("imgPopupAnn");
+      const badge = document.getElementById("badgePopupAnn");
+      const judul = document.getElementById("judulPopupAnn");
+      const desk = document.getElementById("deskPopupAnn");
+      const linkWa = document.getElementById("linkWaPopupAnn");
+      const cbJangan = document.getElementById("cbJanganTampilJam");
+
+      if (img) img.src = target.gambar;
+      if (badge) badge.textContent = `📢 ${target.badge}`;
+      if (judul) judul.textContent = target.judul;
+      if (desk) desk.textContent = target.deskripsi;
+      if (linkWa) {
+        linkWa.href = `https://wa.me/${nomorWA}?text=${encodeURIComponent(target.pesanWa)}`;
+      }
+      if (cbJangan) cbJangan.checked = false;
+
+      if (overlay) {
+        overlay.classList.add("tampil");
+      }
+    }
+
+    function tutupPopupAnn() {
+      const cbJangan = document.getElementById("cbJanganTampilJam");
+      if (popupAktifSaatIni && cbJangan && cbJangan.checked) {
+        simpanMutePopupSatuJam(popupAktifSaatIni.id);
+      }
+      const overlay = document.getElementById("overlayPopupAnn");
+      if (overlay) {
+        overlay.classList.remove("tampil");
+      }
+      popupAktifSaatIni = null;
+    }
+
+
+    const KUNCI_MODE_SOLAR_LUNAR = "tokoujayaku_mode_solar_lunar";
+    // true = Solar Mode (Light Mode, tombol geser ke kanan)
+    // false = Lunar Mode (Dark Mode, tombol geser ke kiri)
+    let modeSolarAktif = muatModeSolarLunar();
+
+    function muatModeSolarLunar() {
+      try {
+        const val = localStorage.getItem(KUNCI_MODE_SOLAR_LUNAR);
+        if (val === "lunar") return false;
+        if (val === "solar") return true;
+      } catch (_) {}
+      return true;
+    }
+
+    function svgMatahariPixel() {
+      return `
+        <rect x="7" y="1" width="2" height="2" fill="#f59e0b"/>
+        <rect x="7" y="13" width="2" height="2" fill="#f59e0b"/>
+        <rect x="1" y="7" width="2" height="2" fill="#f59e0b"/>
+        <rect x="13" y="7" width="2" height="2" fill="#f59e0b"/>
+        <rect x="3" y="3" width="2" height="2" fill="#fbbf24"/>
+        <rect x="11" y="3" width="2" height="2" fill="#fbbf24"/>
+        <rect x="3" y="11" width="2" height="2" fill="#fbbf24"/>
+        <rect x="11" y="11" width="2" height="2" fill="#fbbf24"/>
+        <rect x="5" y="5" width="6" height="6" fill="#f97316"/>
+        <rect x="6" y="6" width="4" height="4" fill="#fef08a"/>
+      `;
+    }
+
+    function svgBulanPixel() {
+      return `
+        <rect x="4" y="2" width="5" height="2" fill="#f8fafc"/>
+        <rect x="3" y="4" width="3" height="2" fill="#e2e8f0"/>
+        <rect x="2" y="6" width="3" height="4" fill="#f8fafc"/>
+        <rect x="3" y="10" width="3" height="2" fill="#e2e8f0"/>
+        <rect x="4" y="12" width="5" height="2" fill="#f8fafc"/>
+        <rect x="9" y="3" width="2" height="2" fill="#bae6fd"/>
+        <rect x="11" y="7" width="2" height="2" fill="#fde047"/>
+      `;
+    }
+
+    function terapkanTampilanSolarLunar(animasiGeser = false) {
+      const bingkai = document.getElementById("bingkaiUtama");
+      const saklar = document.getElementById("btnSaklarSolarLunar");
+      const svgEl = document.getElementById("svgIkonPixelSL");
+      const teksStatus = document.getElementById("teksStatusModeSL");
+      const subStatus = document.getElementById("subStatusModeSL");
+      const badgeMode = document.getElementById("badgeStatusModeSL");
+
+      if (bingkai) {
+        bingkai.classList.toggle("tema-lunar", !modeSolarAktif);
+      }
+      if (saklar) {
+        saklar.classList.toggle("is-solar", modeSolarAktif);
+        saklar.setAttribute("aria-checked", modeSolarAktif ? "true" : "false");
+        if (animasiGeser) {
+          saklar.classList.remove("sedang-geser");
+          void saklar.offsetWidth;
+          saklar.classList.add("sedang-geser");
+          setTimeout(() => saklar.classList.remove("sedang-geser"), 320);
+        }
+      }
+      if (svgEl) {
+        svgEl.innerHTML = modeSolarAktif ? svgMatahariPixel() : svgBulanPixel();
+      }
+      if (teksStatus) {
+        teksStatus.textContent = modeSolarAktif ? "Solar Mode (Light)" : "Lunar Mode (Dark)";
+      }
+      if (subStatus) {
+        subStatus.textContent = modeSolarAktif
+          ? "Posisi Kanan: Matahari Pixel • Tampilan Terang"
+          : "Posisi Kiri: Bulan Pixel • Tampilan Gelap";
+      }
+      if (badgeMode) {
+        badgeMode.textContent = modeSolarAktif ? "SOLAR" : "LUNAR";
+      }
+
+      try {
+        localStorage.setItem(KUNCI_MODE_SOLAR_LUNAR, modeSolarAktif ? "solar" : "lunar");
+      } catch (_) {}
+    }
+
+    function toggleSolarLunarMode() {
+      modeSolarAktif = !modeSolarAktif;
+      terapkanTampilanSolarLunar(true);
+      tampilkanToastCart(
+        modeSolarAktif
+          ? "☀️ Solar Mode (Light) aktif — geser kanan"
+          : "🌙 Lunar Mode (Dark) aktif — geser kiri"
+      );
+    }
+
+    function togglePanelMenu(idPanel) {
+      const target = document.getElementById(idPanel);
+      if (!target) return;
+      const akanBuka = target.style.display === "none";
+      const semuaPanel = ["panelAkunMenu", "panelSettingMenu"];
+      semuaPanel.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+      });
+      target.style.display = akanBuka ? "block" : "none";
+
+      if (akanBuka && idPanel === "panelAkunMenu") {
+        const profil = muatProfilChatDariStorage();
+        const inpNama = document.getElementById("inputAkunNama");
+        const inpCat = document.getElementById("inputAkunCatatan");
+        if (inpNama) inpNama.value = profil.nama || "";
+        if (inpCat) inpCat.value = profil.catatan || "";
+      }
+    }
+
+    function sinkronkanBadgeAkun() {
+      const profil = muatProfilChatDariStorage();
+      const badge = document.getElementById("badgeNamaAkunMenu");
+      if (!badge) return;
+      const nama = (profil.nama || "").trim();
+      badge.textContent = nama ? nama.slice(0, 8).toUpperCase() : "TAMU";
+    }
+
+    function simpanProfilAkunLokal() {
+      const inpNama = document.getElementById("inputAkunNama");
+      const inpCat = document.getElementById("inputAkunCatatan");
+      const nama = (inpNama?.value || "").trim();
+      const catatan = (inpCat?.value || "").trim();
+
+      const profilLama = muatProfilChatDariStorage();
+      const profilBaru = {
+        nama,
+        jenis: profilLama.jenis || "Tanya Harga & Ketersediaan Stok",
+        catatan
+      };
+      try {
+        localStorage.setItem(KUNCI_STORAGE_PROFIL_CHAT, JSON.stringify(profilBaru));
+      } catch (_) {}
+
+      const inputCartNama = document.getElementById("inputNamaPembeli");
+      const inputCartCatatan = document.getElementById("inputCatatanPembeli");
+      if (inputCartNama) inputCartNama.value = nama;
+      if (inputCartCatatan) inputCartCatatan.value = catatan;
+
+      sinkronkanBadgeAkun();
+      perbaruiSapaanDanJamRealtime();
+      renderPratinjauChatPembeli();
+      tampilkanToastCart("Profil akun tersimpan");
+    }
+
+
+    function escapeHtmlSapaan(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function tentukanUcapanWaktuLokal(jam) {
+      if (jam >= 4 && jam < 11) return { teks: "Selamat Pagi!", ikon: "🌅" };
+      if (jam >= 11 && jam < 15) return { teks: "Selamat Siang!", ikon: "☀️" };
+      if (jam >= 15 && jam < 18) return { teks: "Selamat Sore!", ikon: "🌇" };
+      return { teks: "Selamat Malam!", ikon: "🌙" };
+    }
+
+    function deteksiZonaWaktuSingkat(sekarang) {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        if (tz === "Asia/Jakarta" || tz === "Asia/Pontianak") return { kode: "WIB", wilayah: tz };
+        if (tz === "Asia/Makassar" || tz === "Asia/Ujung_Pandang") return { kode: "WITA", wilayah: tz };
+        if (tz === "Asia/Jayapura") return { kode: "WIT", wilayah: tz };
+        const parts = new Intl.DateTimeFormat("id-ID", { timeZoneName: "short" }).formatToParts(sekarang);
+        const tzPart = parts.find((p) => p.type === "timeZoneName");
+        return {
+          kode: tzPart ? tzPart.value : "LOKAL",
+          wilayah: tz || "Waktu Wilayah Lokal"
+        };
+      } catch (_) {
+        return { kode: "LOKAL", wilayah: "Waktu Wilayah Lokal" };
+      }
+    }
+
+    function perbaruiSapaanDanJamRealtime() {
+      const sekarang = new Date();
+      const jam = sekarang.getHours();
+      const menit = String(sekarang.getMinutes()).padStart(2, "0");
+      const detik = String(sekarang.getSeconds()).padStart(2, "0");
+      const jamStr = `${String(jam).padStart(2, "0")}:${menit}:${detik}`;
+
+      const ucapan = tentukanUcapanWaktuLokal(jam);
+      const infoZona = deteksiZonaWaktuSingkat(sekarang);
+
+      const profil = muatProfilChatDariStorage();
+      const namaTersimpan = (profil.nama || "").trim();
+      const labelPembeli = namaTersimpan
+        ? `Pembeli (${escapeHtmlSapaan(namaTersimpan)})`
+        : "Pembeli";
+
+      const elSapaan = document.getElementById("teksSapaanRealtime");
+      if (elSapaan) {
+        elSapaan.innerHTML = `<span>${ucapan.ikon} Halo</span> <span class="tag-nama-pembeli">${labelPembeli}</span><span>, ${ucapan.teks}</span>`;
+      }
+
+      const elJam = document.getElementById("jamRealtimeLive");
+      if (elJam) {
+        elJam.textContent = jamStr;
+      }
+
+      const elZona = document.getElementById("zonaWaktuLive");
+      if (elZona) {
+        elZona.textContent = infoZona.kode;
+      }
+
+      const elWilayah = document.getElementById("teksWilayahRealtime");
+      if (elWilayah) {
+        const tglSingkat = sekarang.toLocaleDateString("id-ID", {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        });
+        elWilayah.textContent = `📍 ${tglSingkat} • ${infoZona.wilayah}`;
+      }
+    }
+
+    function mulaiJamRealtimeWebsite() {
+      perbaruiSapaanDanJamRealtime();
+      if (window._intervalJamRealtime) {
+        clearInterval(window._intervalJamRealtime);
+      }
+      window._intervalJamRealtime = setInterval(perbaruiSapaanDanJamRealtime, 1000);
+    }
+
+    prewarmGambarProduk();
+    mulaiJamRealtimeWebsite();
+    terapkanTampilanSolarLunar(false);
+    sinkronkanBadgeAkun();
+    perbaruiBadgeKeranjang();
+    pasangLogoBrand();
+    tampilkanBannerIklanBesar();
+    tampilkanChipPopuler();
+    tampilkanBestSeller();
+    tampilkanProduk(daftarProduk);
+
+    let popupSudahDijalankan = false;
+    function selesaikanLoadingDanCekPopup() {
+      tutupPreloader();
+      if (!popupSudahDijalankan) {
+        popupSudahDijalankan = true;
+        setTimeout(() => tampilkanPopupMasukWebsiteJikaPerlu(false), 220);
+      }
+    }
+
+    window.addEventListener("load", () => {
+      setTimeout(selesaikanLoadingDanCekPopup, 850);
+    });
+    setTimeout(selesaikanLoadingDanCekPopup, 1500);
+  </script>
+
+</body>
+</html>
